@@ -153,3 +153,11 @@ def test_time_only(text, expected):
 def test_time_only_relative():
     t, _ = parse_time_only("15 минут назад", NOW, TZ)
     assert t == NOW - timedelta(minutes=15)
+
+
+def test_slept_yesterday_said_late_evening():
+    # «вчера 13:00», сказанное в 23:00 — 34 ч назад; раньше отсекалось лимитом 30 ч
+    late = at(23, 0, date(2026, 3, 10))
+    ev = parse_line("вчера спал с 13 до 14:30", late, TZ)
+    assert ev.start == at(13, 0, date(2026, 3, 9))
+    assert ev.end == at(14, 30, date(2026, 3, 9))

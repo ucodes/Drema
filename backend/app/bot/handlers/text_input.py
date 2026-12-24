@@ -36,7 +36,10 @@ async def apply_event(s, ctx: ChildContext, user_id: int, ev: ParsedEvent) -> tu
     """Применить распознанное событие. Возвращает (текст, target для «Исправить», id)."""
     g, nm = ctx.child.gender, child_name(ctx.child.name)
     if ev.action == "slept":
-        s_ = await svc.add_sleep(s, ctx, user_id, ev.start, ev.end, kind=ev.kind_hint, source="text")
+        try:
+            s_ = await svc.add_sleep(s, ctx, user_id, ev.start, ev.end, kind=ev.kind_hint, source="text")
+        except svc.SleepOverlap as e:
+            return "⚠️ " + e.message(ctx.tz), None, None
         return (f"✅ Записала: {verb(g, 'slept')} с {describe(ev.start, ctx.tz, ctx.now)} до "
                 f"{describe(ev.end, ctx.tz, ctx.now)} ({fmt_dur((ev.end - ev.start).total_seconds() / 60)})",
                 "start", s_.id)

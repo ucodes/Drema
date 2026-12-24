@@ -249,8 +249,11 @@ async def create_sleep(body: SleepIn, acc: Access = Depends(child_access)) -> di
     if body.kind and body.kind not in ("day", "night", "evening"):
         raise HTTPException(400, "kind: day | night | evening")
     ctx = await svc.build_context(acc.session, acc.child)
-    row = await svc.add_sleep(acc.session, ctx, acc.user.id, body.start, body.end, body.kind, source="app",
-                              settle_start=body.settle_start)
+    try:
+        row = await svc.add_sleep(acc.session, ctx, acc.user.id, body.start, body.end, body.kind, source="app",
+                                  settle_start=body.settle_start)
+    except svc.SleepOverlap as e:
+        raise HTTPException(409, e.message(ctx.tz)) from e
     await acc.session.refresh(row, ["wakings"])
     await after_change(acc.session, acc.child, acc.user)
     return sleep_dict(row)
@@ -264,6 +267,9 @@ async def patch_sleep(sleep_id: int, body: SleepPatch, acc: Access = Depends(chi
     start = body.start or row.start_at
     end = None if body.clear_end else (body.end or row.end_at)
     _validate(start, end)
+    clash = await svc.find_overlap(acc.session, acc.child.id, start, end, exclude_id=row.id)
+    if clash is not None:
+        raise HTTPException(409, svc.SleepOverlap(clash).message(acc.child.timezone))
     row.start_at, row.end_at = start, end
     if body.kind:
         row.kind = body.kind
@@ -324,7 +330,7 @@ async def bulk(body: BulkIn, acc: Access = Depends(child_access)) -> dict:
             continue
         ctx = await svc.build_context(acc.session, acc.child)
         text, _t, _i = await apply_event(acc.session, ctx, acc.user.id, ev)
-        applied.append(text)
+        (ambiguous if text.startswith("⚠️") else applied).append(text)
     await after_change(acc.session, acc.child, acc.user)
     return {"applied": applied, "ambiguous": ambiguous, "recognized": len(events)}
 
@@ -359,7 +365,11 @@ async def import_csv(file: UploadFile, acc: Access = Depends(child_access)) -> d
         if start is None or (end is not None and end <= start):
             errors.append(f"Строка {i}: не удалось разобрать время")
             continue
-        await svc.add_sleep(acc.session, ctx, acc.user.id, start, end, kind, source="import")
+        try:
+            await svc.add_sleep(acc.session, ctx, acc.user.id, start, end, kind, source="import")
+        except svc.SleepOverlap:
+            errors.append(f"Строка {i}: пересекается с уже записанным сном — пропущена")
+            continue
         added += 1
         if added > 5000:
             break

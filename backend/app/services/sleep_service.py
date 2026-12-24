@@ -22,7 +22,7 @@ from app.core.schedule import (
     typical_nap_minutes,
 )
 from app.core.stats import DayStats, build_days
-from app.core.timeutil import local_date, local_minutes, minutes_between, utcnow
+from app.core.timeutil import local_date, local_minutes, minutes_between, to_local, utcnow
 from app.models import Child, NightWaking, SleepSession, SpecialDay
 from app.services.accounts import profile_of, tracking_days
 
@@ -384,9 +384,41 @@ async def undo(session: AsyncSession, child_id: int, what: str, obj_id: int) -> 
     return msg
 
 
+class SleepOverlap(ValueError):
+    """Новый/изменённый сон пересекается с уже записанным."""
+
+    def __init__(self, existing: SleepSession):
+        self.existing = existing
+        super().__init__("sleep overlaps")
+
+    def message(self, tzname: str) -> str:
+        e = self.existing
+        a = to_local(e.start_at, tzname).strftime("%d.%m %H:%M")
+        b = to_local(e.end_at, tzname).strftime("%H:%M") if e.end_at else "сейчас"
+        return f"Пересекается с уже записанным сном {a}–{b}. Поправьте время или удалите старую запись."
+
+
+async def find_overlap(session: AsyncSession, child_id: int, start: datetime, end: datetime | None,
+                       exclude_id: int | None = None) -> SleepSession | None:
+    """Сон ребёнка, пересекающийся с [start, end) (открытый сон считается идущим до сих пор)."""
+    now = utcnow()
+    q = select(SleepSession).where(
+        SleepSession.child_id == child_id,
+        SleepSession.start_at.is_not(None),
+        SleepSession.start_at < (end or now),
+        or_(SleepSession.end_at.is_(None), SleepSession.end_at > start),
+    )
+    if exclude_id is not None:
+        q = q.where(SleepSession.id != exclude_id)
+    return (await session.execute(q.limit(1))).scalars().first()
+
+
 async def add_sleep(session: AsyncSession, ctx: ChildContext, user_id: int, start: datetime, end: datetime | None,
                     kind: str | None = None, source: str = "text", settle_start: datetime | None = None) -> SleepSession:
-    """Сон задним числом (текст, приложение, импорт)."""
+    """Сон задним числом (текст, приложение, импорт). Пересечение с другим сном → SleepOverlap."""
+    clash = await find_overlap(session, ctx.child.id, start, end)
+    if clash is not None:
+        raise SleepOverlap(clash)
     s = SleepSession(wakings=[], child_id=ctx.child.id, start_at=start, end_at=end, kind=kind or ctx.classify_start(start),
                      source=source, created_by_id=user_id, settle_start_at=settle_start)
     session.add(s)

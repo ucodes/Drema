@@ -18,6 +18,9 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
+    environment:
+      # внутри compose база всегда в контейнере db (DATABASE_URL из .env — для запуска без Docker)
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-drema}:${POSTGRES_PASSWORD:-drema}@db:5432/${POSTGRES_DB:-drema}
     command: sh -c "alembic upgrade head && uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --proxy-headers"
     depends_on:
       db:
@@ -36,6 +39,9 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
+    environment:
+      # внутри compose база всегда в контейнере db (DATABASE_URL из .env — для запуска без Docker)
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-drema}:${POSTGRES_PASSWORD:-drema}@db:5432/${POSTGRES_DB:-drema}
     command: python -m app.bot.main
     depends_on:
       api:

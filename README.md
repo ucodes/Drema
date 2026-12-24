@@ -76,6 +76,25 @@ cd webapp && npm install && npm run dev                         # http://localho
 
 `DEV_AUTH_USER_ID` действует **только** при `DEBUG=true`; в проде всегда проверяется подпись `initData`.
 
+### Без Docker (например, на Windows)
+
+Нужны Python 3.12, Node 20+ и PostgreSQL 16 с базой и ролью `drema` (пароль `drema`).
+
+```bash
+# в .env: DATABASE_URL=postgresql+asyncpg://drema:drema@localhost:5432/drema, DEBUG=true, DEV_AUTH_USER_ID=111
+cd backend
+python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # на Linux/macOS: .venv/bin/...
+.venv/Scripts/python -m alembic upgrade head
+.venv/Scripts/python seed_demo.py --user-id 111
+cd .. && backend/.venv/Scripts/python -m uvicorn --app-dir backend app.api.main:app --port 8000
+# во втором терминале
+cd webapp && npm install && npm run dev        # http://localhost:5173
+```
+
+Бот запускается так же: `python -m app.bot.main` из папки `backend` (нужен настоящий `BOT_TOKEN`).
+PDF-отчёт требует системных библиотек Pango/GTK: в Docker-образе они есть, на Windows без них
+экспорт отвечает «PDF сейчас недоступен».
+
 ## 3. Демо-данные
 
 ```bash
@@ -105,7 +124,7 @@ cd backend && python -m venv .venv && . .venv/bin/activate && pip install -r req
 
 1. Сервер с Docker, DNS-запись `A` домена → IP сервера, открыты порты 80/443.
 2. `git clone …` → `cp .env.example .env`, заполните; `DOMAIN=drema.example.com`,
-   `WEBAPP_URL=https://drema.example.com`, `DEBUG=false`, смените `POSTGRES_PASSWORD` (и в `DATABASE_URL`).
+   `WEBAPP_URL=https://drema.example.com`, `DEBUG=false`, смените `POSTGRES_PASSWORD` (адрес базы compose соберёт сам).
 3. Запуск:
    ```bash
    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build

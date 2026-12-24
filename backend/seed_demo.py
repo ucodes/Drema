@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import sys
 
 from sqlalchemy import select
 
@@ -68,6 +69,8 @@ async def seed(user_id: int, days: int, seed_value: int) -> None:
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # консоль Windows (cp1252) не печатает ✔ и кириллицу
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--user-id", type=int, default=settings.dev_auth_user_id,
                    help="Telegram id владельца (по умолчанию DEV_AUTH_USER_ID)")

@@ -135,7 +135,9 @@ def _recent_occurrences(hours: list[int], minute: int, now: datetime, tzname: st
                     continue
                 out.append(min(cand, now))
                 break
-    out = [c for c in out if (now - c) <= timedelta(hours=MAX_PAST_H)]
+    # «вчера» может быть до 48 ч назад (вчера 00:00, сказанное сегодня в 23:59)
+    limit = timedelta(hours=48 if yesterday else MAX_PAST_H)
+    out = [c for c in out if (now - c) <= limit]
     return sorted(set(out), reverse=True)
 
 

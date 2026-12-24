@@ -46,7 +46,8 @@ export default function PastDaysPage() {
   }
   const addText = async () => {
     const r = await api<{ applied: string[]; ambiguous: string[] }>(`/children/${child.id}/sleeps/bulk`, { body: { text } })
-    toast(`Записала: ${r.applied.length}${r.ambiguous.length ? `, уточните: ${r.ambiguous.length}` : ''}`)
+    const warn = r.ambiguous.find((x) => x.startsWith('⚠️'))
+    toast(warn || `Записала: ${r.applied.length}${r.ambiguous.length ? `, уточните: ${r.ambiguous.length}` : ''}`)
     setText('')
     await load()
     refresh()

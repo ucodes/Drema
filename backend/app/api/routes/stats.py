@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from urllib.parse import quote
 
 from aiogram.types import BufferedInputFile
 from fastapi import APIRouter, Depends, HTTPException
@@ -57,7 +58,10 @@ async def diary(days: int = 7, acc: Access = Depends(child_access)) -> list[dict
 async def _pdf(acc: Access) -> tuple[bytes, str]:
     await acc.require_premium()
     data = await build_report_data(acc.session, acc.child, days=30)
-    pdf = await run_in_threadpool(render_pdf, data)
+    try:
+        pdf = await run_in_threadpool(render_pdf, data)
+    except OSError as e:  # нет системных библиотек Pango/GObject (локально на Windows); в Docker-образе они есть
+        raise HTTPException(503, "PDF сейчас недоступен на сервере — попробуйте позже.") from e
     name = f"drema_{(acc.child.name or 'malysh').lower()}_{data['period_end']}.pdf"
     return pdf, name
 
@@ -66,7 +70,7 @@ async def _pdf(acc: Access) -> tuple[bytes, str]:
 async def export_pdf(acc: Access = Depends(child_access)) -> Response:
     pdf, name = await _pdf(acc)
     return Response(pdf, media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+                    headers={"Content-Disposition": f"attachment; filename=\"drema_report.pdf\"; filename*=UTF-8''{quote(name)}"})
 
 
 @router.post("/export/pdf/send")
