@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дрёма — дневник {{ child }}</title>
+<style>
+  @page { size: A4 landscape; margin: 14mm 12mm; @bottom-right { content: "стр. " counter(page); font-size: 8pt; color: #7a82a6; } }
+  body { font-family: "DejaVu Sans", "Noto Sans", sans-serif; font-size: 9pt; color: #1d2340; }
+  h1 { font-size: 18pt; margin: 0; color: #1b2152; }
+  h2 { font-size: 12pt; margin: 16px 0 6px; color: #1b2152; border-bottom: 2px solid #f4c95d; padding-bottom: 2px; }
+  .sub { color: #5c6490; margin-top: 2px; }
+  .cards { display: flex; gap: 8px; margin: 10px 0; }
+  .card { flex: 1; background: #f3f4fb; border-radius: 8px; padding: 8px 10px; }
+  .card b { display: block; font-size: 13pt; color: #1b2152; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #1b2152; color: #fff; font-weight: normal; padding: 4px; font-size: 8pt; }
+  td { padding: 3px 4px; border-bottom: 1px solid #e3e5f2; text-align: center; }
+  tr:nth-child(even) td { background: #fafbff; }
+  td.l { text-align: left; }
+  .muted { color: #8a90b0; }
+  .two { display: flex; gap: 16px; }
+  .two > div { flex: 1; }
+  .foot { margin-top: 14px; font-size: 8pt; color: #7a82a6; }
+</style>
+</head>
+<body>
+  <h1>Дрёма · дневник {{ child }}</h1>
+  <div class="sub">Дата рождения: {{ birth }}{% if age %} · возраст {{ age }}{% endif %} · период {{ period_start }} — {{ period_end }}</div>
+
+  <div class="cards">
+    <div class="card">Сон в сутки<b>{{ summary.total }}</b></div>
+    <div class="card">Ночью<b>{{ summary.night }}</b></div>
+    <div class="card">Днём<b>{{ summary.day }}</b></div>
+    <div class="card">Дневных снов<b>{{ summary.naps }}</b></div>
+  </div>
+
+  <h2>Сон и уход по дням</h2>
+  <table>
+    <tr>
+      <th>Дата</th><th>Подъём</th><th>Отбой</th><th>Ночь</th><th>Днём</th><th>Снов</th><th>Всего</th><th>Пробужд.</th>
+      <th>Грудь</th><th>Бут.</th><th>мл</th><th>Прикорм</th><th>Мокр.</th><th>Грязн.</th><th>Купание</th><th>Прогулка</th>
+    </tr>
+    {% for r in rows %}
+    <tr>
+      <td class="l">{{ r.date.strftime('%d.%m') }}</td><td>{{ r.wake }}</td><td>{{ r.bed }}</td><td>{{ r.night }}</td>
+      <td>{{ r.day }}</td><td>{{ r.naps }}</td><td><b>{{ r.total }}</b></td><td>{{ r.wakings }}</td>
+      <td>{{ r.breast or '' }}</td><td>{{ r.bottle or '' }}</td><td>{{ r.ml or '' }}</td><td>{{ r.solid or '' }}</td>
+      <td>{{ r.wet or '' }}</td><td>{{ r.dirty or '' }}</td><td>{{ '✓' if r.bath else '' }}</td>
+      <td>{{ (r.walk_min|dur) if r.walk_min else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="two">
+    <div>
+      <h2>Рост и вес</h2>
+      {% if growth %}
+      <table>
+        <tr><th>Дата</th><th>Рост, см</th><th>Вес, кг</th><th>Окр. головы, см</th></tr>
+        {% for g in growth %}
+        <tr><td>{{ g.measured_on.strftime('%d.%m.%Y') }}</td><td>{{ g.height_cm or '—' }}</td><td>{{ g.weight_kg or '—' }}</td><td>{{ g.head_cm or '—' }}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<p class="muted">Нет записей</p>{% endif %}
+
+      <h2>Зубки</h2>
+      {% if teeth %}
+      <p>{% for t in teeth %}{{ t.code }} — {{ t.erupted_on.strftime('%d.%m.%Y') }}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+      {% else %}<p class="muted">Пока без зубиков</p>{% endif %}
+    </div>
+    <div>
+      <h2>Прикорм</h2>
+      {% if solids %}
+      <table>
+        <tr><th>Дата</th><th>Время</th><th>Продукт</th><th>Грамм</th><th>Заметка</th></tr>
+        {% for s in solids %}
+        <tr><td>{{ s.date.strftime('%d.%m') }}</td><td>{{ s.time }}</td><td class="l">{{ s.food }}</td><td>{{ s.grams or '' }}</td><td class="l">{{ s.note or '' }}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<p class="muted">Прикорм не отмечен</p>{% endif %}
+
+      <h2>Особые дни и заметки</h2>
+      {% for s in special %}<div>• {{ s.on_date.strftime('%d.%m') }} — {{ {'sick':'болеет','teeth':'зубки','trip':'поездка','vaccine':'прививка','leap':'скачок'}[s.kind] }}{% if s.note %}: {{ s.note }}{% endif %}</div>{% endfor %}
+      {% for n in notes %}<div>• {{ n.on_date.strftime('%d.%m') }} — {{ n.text }}</div>{% endfor %}
+      {% if not special and not notes %}<p class="muted">—</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="foot">Сформировано в Дрёме {{ generated }}. {{ disclaimer }}</div>
+</body>
+</html>
