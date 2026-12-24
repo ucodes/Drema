@@ -373,7 +373,7 @@ async def cb_morning(cq: CallbackQuery) -> None:
             await cq.answer(NEED_START, show_alert=True)
             return
         user, ctx = loaded
-        res = await svc.end_night_as_morning(s, sleep_id)
+        res = await svc.end_night_as_morning(s, ctx.child.id, sleep_id)
         await cq.answer()
         if res.kind == "noop":
             await cq.message.answer(res.message)
@@ -391,7 +391,7 @@ async def cb_evening(cq: CallbackQuery) -> None:
             await cq.answer(NEED_START, show_alert=True)
             return
         user, ctx = loaded
-        res = await svc.mark_evening(s, sleep_id)
+        res = await svc.mark_evening(s, ctx.child.id, sleep_id)
         await cq.answer()
         if res.kind == "noop":
             await cq.message.answer(res.message)

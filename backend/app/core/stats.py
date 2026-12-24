@@ -421,7 +421,7 @@ def _week_insights(all_days: list[DayStats], today: date, norm: Norm) -> list[st
         out.append("Ночной сон стабилен.")
     nights = [d.night_sleep_min or 0 for d in recent]
     days_ = [d.day_sleep_min for d in recent]
-    if mean(nights) > 2 * mean(days_) and max(longest) >= 300:
+    if mean(nights) > 2 * mean(days_) and max(x or 0 for x in longest) >= 300:
         out.append("Малыш различает день и ночь: ночью спит заметно дольше.")
     totals = [d.total_sleep_min or 0 for d in recent]
     if _trend(totals) < -5:

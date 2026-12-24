@@ -52,8 +52,9 @@ export function themeParams(): Record<string, string> {
   return (tg?.themeParams as Record<string, string>) || {}
 }
 
-export function onThemeChange(cb: () => void): void {
+export function onThemeChange(cb: () => void): () => void {
   tg?.onEvent?.('themeChanged', cb)
+  return () => tg?.offEvent?.('themeChanged', cb)
 }
 
 export function setChromeColor(color: string): void {

@@ -26,7 +26,7 @@ export default function PastDaysPage() {
   const tz = child.timezone
 
   const addManual = async () => {
-    if (!f.start || !f.end) return toast('Укажите время засыпания и пробуждения')
+    if (!f.date || !f.start || !f.end) return toast('Укажите дату, время засыпания и пробуждения')
     const start = localToIso(f.date, f.start, tz)
     let endDate = f.date
     if (f.end <= f.start) {

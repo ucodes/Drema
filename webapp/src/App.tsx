@@ -28,7 +28,7 @@ function Shell() {
 
   useEffect(() => {
     applyTheme(me?.theme)
-    onThemeChange(() => applyTheme(me?.theme))
+    return onThemeChange(() => applyTheme(me?.theme))
   }, [me?.theme])
 
   if (loading) {

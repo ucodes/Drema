@@ -6,7 +6,7 @@ import io
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel
 from sqlalchemy import select
 
 from app.api.deps import Access, child_access
@@ -200,14 +200,14 @@ async def short_waking(acc: Access = Depends(child_access)) -> dict:
 
 @router.post("/sleeps/{sleep_id}/morning")
 async def morning(sleep_id: int, acc: Access = Depends(child_access)) -> dict:
-    res = await svc.end_night_as_morning(acc.session, sleep_id)
+    res = await svc.end_night_as_morning(acc.session, acc.child.id, sleep_id)
     await after_change(acc.session, acc.child, acc.user)
     return {"result": res.kind}
 
 
 @router.post("/sleeps/{sleep_id}/evening")
 async def evening(sleep_id: int, acc: Access = Depends(child_access)) -> dict:
-    res = await svc.mark_evening(acc.session, sleep_id)
+    res = await svc.mark_evening(acc.session, acc.child.id, sleep_id)
     await after_change(acc.session, acc.child, acc.user)
     return {"result": res.kind}
 
@@ -219,17 +219,17 @@ async def list_sleeps(days: int = 7, acc: Access = Depends(child_access)) -> lis
 
 
 class SleepIn(BaseModel):
-    start: datetime
-    end: datetime | None = None
+    start: AwareDatetime
+    end: AwareDatetime | None = None
     kind: str | None = None
-    settle_start: datetime | None = None
+    settle_start: AwareDatetime | None = None
 
 
 class SleepPatch(BaseModel):
-    start: datetime | None = None
-    end: datetime | None = None
+    start: AwareDatetime | None = None
+    end: AwareDatetime | None = None
     kind: str | None = None
-    settle_start: datetime | None = None
+    settle_start: AwareDatetime | None = None
     clear_end: bool = False
 
 
@@ -284,8 +284,8 @@ async def delete_sleep(sleep_id: int, acc: Access = Depends(child_access)) -> di
 
 
 class WakingIn(BaseModel):
-    start: datetime
-    end: datetime | None = None
+    start: AwareDatetime
+    end: AwareDatetime | None = None
     short: bool = False
 
 

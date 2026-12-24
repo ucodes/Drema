@@ -7,7 +7,8 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+    # env_ignore_empty: `DEV_AUTH_USER_ID=` (пусто, как в .env.example) иначе не парсится в int | None
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore", env_ignore_empty=True)
 
     bot_token: str = "000000:dev"
     bot_username: str = "drema_baby_bot"

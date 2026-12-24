@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel
 from sqlalchemy import select
 
 from app.api.deps import Access, child_access
@@ -55,8 +55,8 @@ async def list_care(days: int = 1, acc: Access = Depends(child_access)) -> dict:
 
 class CareIn(BaseModel):
     type: str
-    start: datetime | None = None
-    end: datetime | None = None
+    start: AwareDatetime | None = None
+    end: AwareDatetime | None = None
     amount_ml: int | None = None
     note: str | None = None
     data: dict | None = None
@@ -103,8 +103,8 @@ async def stop_timer(event_id: int, acc: Access = Depends(child_access)) -> dict
 
 
 class CarePatch(BaseModel):
-    start: datetime | None = None
-    end: datetime | None = None
+    start: AwareDatetime | None = None
+    end: AwareDatetime | None = None
     amount_ml: int | None = None
     note: str | None = None
 

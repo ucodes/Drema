@@ -266,10 +266,10 @@ async def short_waking(session: AsyncSession, ctx: ChildContext, user_id: int, a
     return ActionResult("short", sleep=s, waking=w)
 
 
-async def end_night_as_morning(session: AsyncSession, sleep_id: int) -> ActionResult:
+async def end_night_as_morning(session: AsyncSession, child_id: int, sleep_id: int) -> ActionResult:
     """«Это уже утро»: открытое пробуждение превращается в утренний подъём."""
     s = await session.get(SleepSession, sleep_id)
-    if s is None or s.kind != "night":
+    if s is None or s.child_id != child_id or s.kind != "night":
         return ActionResult("noop", message="Запись не найдена.")
     open_w = next((w for w in s.wakings if w.end_at is None), None)
     if open_w is not None:
@@ -282,10 +282,10 @@ async def end_night_as_morning(session: AsyncSession, sleep_id: int) -> ActionRe
     return ActionResult("night_end", sleep=s, night_ended=True, duration_min=minutes_between(s.start_at, s.end_at))
 
 
-async def mark_evening(session: AsyncSession, sleep_id: int) -> ActionResult:
+async def mark_evening(session: AsyncSession, child_id: int, sleep_id: int) -> ActionResult:
     """«Это был вечерний сон»: ночь → вечерний сон, заканчивается в момент пробуждения."""
     s = await session.get(SleepSession, sleep_id)
-    if s is None:
+    if s is None or s.child_id != child_id:
         return ActionResult("noop", message="Запись не найдена.")
     open_w = next((w for w in s.wakings if w.end_at is None), None)
     if open_w is not None:
@@ -359,6 +359,8 @@ async def undo(session: AsyncSession, child_id: int, what: str, obj_id: int) -> 
             w.end_at = None
             msg = "Отменено: малыш снова не спит."
         await session.flush()
+        # удалённое пробуждение остаётся в загруженной коллекции до её обновления
+        await session.refresh(s, ["wakings"])
         return msg
     s = await session.get(SleepSession, obj_id)
     if s is None or s.child_id != child_id:

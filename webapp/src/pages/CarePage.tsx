@@ -17,6 +17,7 @@ export default function CarePage() {
   const { child, now, toast, refresh: refreshHome } = useApp()
   const [data, setData] = useState<CareData | null>(null)
   const [premium, setPremium] = useState(true)
+  const [err, setErr] = useState<string | null>(null)
   const [ask, setAsk] = useState<'bottle' | 'solid' | null>(null)
 
   const load = async () => {
@@ -25,13 +26,13 @@ export default function CarePage() {
       setData(await api<CareData>(`/children/${child.id}/care?days=2`))
     } catch (e) {
       if (isPremiumError(e)) setPremium(false)
-      else toast((e as Error).message)
+      else setErr((e as Error).message)
     }
   }
   useEffect(() => { load() }, [child?.id])
   if (!child) return null
   if (!premium) return <Paywall what="Уход" />
-  if (!data) return <div className="empty">Загружаем…</div>
+  if (!data) return <div className="empty">{err ? `Не удалось загрузить: ${err}` : 'Загружаем…'}</div>
   const tz = child.timezone
   const running = data.events.filter((e) => e.end === null && ['breast_left', 'breast_right', 'walk'].includes(e.type))
 

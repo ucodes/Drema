@@ -248,7 +248,7 @@ export default function SettingsPage() {
         <button className="btn block" style={{ marginTop: 8 }} onClick={addSpecial}>Отметить день</button>
         {specials.slice(0, 10).map((s) => (
           <div key={s.id} className="list-item">
-            <span className="grow">{new Date(s.date).toLocaleDateString('ru-RU')} · {SPECIAL.find(([k]) => k === s.kind)?.[1] || s.kind}</span>
+            <span className="grow">{new Date(`${s.date}T12:00:00`).toLocaleDateString('ru-RU')} · {SPECIAL.find(([k]) => k === s.kind)?.[1] || s.kind}</span>
             <button className="btn ghost" onClick={() => delSpecial(s.id)}>✕</button>
           </div>
         ))}
