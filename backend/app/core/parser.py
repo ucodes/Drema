@@ -173,15 +173,17 @@ def _parse_range(t: str, now: datetime, tzname: str, yesterday: bool):
     # период «дня/вечера» у конца распространяем на начало: «с 1 до 3 дня»
     a_per = a[2] or (b[2] if b[2] in ("дня", "вечера") else None)
     starts = _recent_occurrences(_hour_candidates(a[0], a_per), a[1], now, tzname, yesterday)
-    ends = _recent_occurrences(_hour_candidates(b[0], b[2]), b[1], now, tzname, False)
-    # дополнительно — концы через полночь
+    # конец ищем после каждого кандидата начала (в т.ч. через полночь)
     pairs = []
     for s in starts:
-        for e in ends:
+        sd = local_date(s, tzname)
+        for eh in _hour_candidates(b[0], b[2]):
+            e = local_dt(sd, eh * 60 + b[1], tzname)
+            if e <= s:
+                e = local_dt(sd, eh * 60 + b[1] + 1440, tzname)
             dur = (e - s).total_seconds() / 60
-            if 0 < dur <= 14 * 60:
-                pairs.append((s, e, dur))
-        # конец может быть «завтра» относительно начала, если он всё ещё в прошлом
+            if dur <= 14 * 60 and e <= now + timedelta(minutes=FUTURE_TOLERANCE_MIN):
+                pairs.append((s, min(e, now), dur))
     if not pairs:
         return None
     min_dur = min(p[2] for p in pairs)

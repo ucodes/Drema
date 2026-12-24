@@ -97,7 +97,7 @@ def find_timezone(city: str) -> str | None:
         return _INDEX[key2]
     # префиксное совпадение для опечаток в окончании: «Новосибирске»
     for name, zone in _INDEX.items():
-        if len(key) >= 5 and (name.startswith(key[:-1]) or key.startswith(name)):
+        if len(key) >= 5 and len(name) >= 4 and (name.startswith(key[:-1]) or key.startswith(name)):
             return zone
     return None
 
