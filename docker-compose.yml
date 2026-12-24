@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-drema}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-drema}
+      POSTGRES_DB: ${POSTGRES_DB:-drema}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-drema} -d ${POSTGRES_DB:-drema}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    command: sh -c "alembic upgrade head && uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --proxy-headers"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    ports:
+      - "8000:8000"
+
+  bot:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    command: python -m app.bot.main
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+
+  webapp:
+    build: ./webapp
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  media:

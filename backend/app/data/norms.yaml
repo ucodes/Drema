@@ -1,0 +1,176 @@
+# Ориентиры сна по возрасту. Не медицинская рекомендация.
+# Все длительности — в минутах, время суток — минуты от полуночи.
+# wake_window: first — первое окно дня, regular — дневные окна,
+#              after_short — после короткого сна (< 45 мин), before_night — перед ночным сном.
+disclaimer: "Это ориентир, а не медицинская рекомендация. Каждый малыш индивидуален."
+short_nap_minutes: 45
+
+ages:
+  - from_months: 0
+    to_months: 1
+    wake_window: {first: [35, 55], regular: [40, 60], after_short: [35, 50], before_night: [45, 70]}
+    total_sleep: [900, 1080]
+    night_sleep: [480, 660]
+    day_sleep: [300, 480]
+    naps: [4, 6]
+    awake_day: [240, 420]
+    max_nap: 180
+    bedtime: [1230, 1410]
+    wake_time: [360, 540]
+
+  - from_months: 1
+    to_months: 2
+    wake_window: {first: [50, 70], regular: [55, 80], after_short: [45, 65], before_night: [60, 90]}
+    total_sleep: [870, 1050]
+    night_sleep: [540, 690]
+    day_sleep: [270, 420]
+    naps: [4, 5]
+    awake_day: [300, 450]
+    max_nap: 165
+    bedtime: [1200, 1380]
+    wake_time: [360, 570]
+
+  - from_months: 2
+    to_months: 3
+    wake_window: {first: [65, 85], regular: [65, 95], after_short: [55, 80], before_night: [80, 115]}
+    total_sleep: [855, 1050]
+    night_sleep: [570, 750]
+    day_sleep: [210, 360]
+    naps: [4, 5]
+    awake_day: [330, 480]
+    max_nap: 150
+    bedtime: [1170, 1320]
+    wake_time: [390, 600]
+
+  - from_months: 3
+    to_months: 4
+    wake_window: {first: [75, 95], regular: [75, 105], after_short: [65, 90], before_night: [100, 135]}
+    total_sleep: [840, 1050]
+    night_sleep: [600, 780]
+    day_sleep: [180, 330]
+    naps: [3, 4]
+    awake_day: [360, 510]
+    max_nap: 150
+    bedtime: [1170, 1290]
+    wake_time: [420, 630]
+
+  - from_months: 4
+    to_months: 5
+    wake_window: {first: [90, 115], regular: [100, 135], after_short: [80, 105], before_night: [120, 150]}
+    total_sleep: [810, 1005]
+    night_sleep: [600, 750]
+    day_sleep: [165, 300]
+    naps: [3, 4]
+    awake_day: [420, 570]
+    max_nap: 135
+    bedtime: [1140, 1290]
+    wake_time: [390, 600]
+
+  - from_months: 5
+    to_months: 6
+    wake_window: {first: [105, 130], regular: [120, 150], after_short: [95, 120], before_night: [135, 165]}
+    total_sleep: [810, 960]
+    night_sleep: [600, 720]
+    day_sleep: [150, 270]
+    naps: [3, 3]
+    awake_day: [480, 600]
+    max_nap: 135
+    bedtime: [1140, 1290]
+    wake_time: [390, 570]
+
+  - from_months: 6
+    to_months: 8
+    wake_window: {first: [120, 150], regular: [135, 180], after_short: [110, 140], before_night: [150, 195]}
+    total_sleep: [780, 930]
+    night_sleep: [600, 720]
+    day_sleep: [120, 240]
+    naps: [2, 3]
+    awake_day: [540, 660]
+    max_nap: 135
+    bedtime: [1140, 1290]
+    wake_time: [390, 570]
+
+  - from_months: 8
+    to_months: 10
+    wake_window: {first: [135, 180], regular: [150, 210], after_short: [120, 165], before_night: [180, 225]}
+    total_sleep: [750, 900]
+    night_sleep: [600, 720]
+    day_sleep: [105, 210]
+    naps: [2, 2]
+    awake_day: [600, 720]
+    max_nap: 135
+    bedtime: [1140, 1290]
+    wake_time: [390, 540]
+
+  - from_months: 10
+    to_months: 12
+    wake_window: {first: [165, 210], regular: [180, 240], after_short: [150, 195], before_night: [210, 255]}
+    total_sleep: [750, 870]
+    night_sleep: [600, 720]
+    day_sleep: [90, 180]
+    naps: [2, 2]
+    awake_day: [630, 750]
+    max_nap: 135
+    bedtime: [1140, 1290]
+    wake_time: [390, 540]
+
+  - from_months: 12
+    to_months: 15
+    wake_window: {first: [180, 240], regular: [180, 270], after_short: [165, 225], before_night: [225, 285]}
+    total_sleep: [720, 870]
+    night_sleep: [600, 720]
+    day_sleep: [90, 180]
+    naps: [1, 2]
+    awake_day: [660, 780]
+    max_nap: 150
+    bedtime: [1140, 1290]
+    wake_time: [390, 540]
+
+  - from_months: 15
+    to_months: 18
+    wake_window: {first: [240, 330], regular: [240, 330], after_short: [210, 300], before_night: [270, 360]}
+    total_sleep: [720, 840]
+    night_sleep: [600, 720]
+    day_sleep: [75, 165]
+    naps: [1, 1]
+    awake_day: [690, 810]
+    max_nap: 150
+    bedtime: [1140, 1290]
+    wake_time: [390, 540]
+
+  - from_months: 18
+    to_months: 24
+    wake_window: {first: [270, 360], regular: [300, 360], after_short: [240, 330], before_night: [300, 390]}
+    total_sleep: [690, 840]
+    night_sleep: [600, 720]
+    day_sleep: [60, 150]
+    naps: [1, 1]
+    awake_day: [720, 840]
+    max_nap: 150
+    bedtime: [1140, 1290]
+    wake_time: [390, 540]
+
+  - from_months: 24
+    to_months: 72
+    wake_window: {first: [300, 390], regular: [300, 390], after_short: [270, 360], before_night: [330, 420]}
+    total_sleep: [660, 810]
+    night_sleep: [600, 690]
+    day_sleep: [0, 120]
+    naps: [0, 1]
+    awake_day: [750, 900]
+    max_nap: 135
+    bedtime: [1170, 1290]
+    wake_time: [390, 540]
+
+# Скачки развития — недели от ПДР (оригинальные описания «Дрёмы»).
+leaps:
+  - {week: 5, title: "Мир становится ярче", text: "Малыш внимательнее к звукам и свету, чаще просится на руки."}
+  - {week: 8, title: "Узоры и формы", text: "Разглядывает руки, игрушки, лица. Может хуже засыпать днём."}
+  - {week: 12, title: "Плавные движения", text: "Движения становятся ровнее, появляется гуление. Ночью возможны пробуждения."}
+  - {week: 19, title: "Цепочки событий", text: "Понимает, что одно действие ведёт к другому. Сон часто перестраивается."}
+  - {week: 26, title: "Расстояния", text: "Замечает, когда мама уходит. Может появиться тревога расставания."}
+  - {week: 37, title: "Группы и категории", text: "Сортирует предметы, узнаёт похожее. Требует больше внимания."}
+  - {week: 46, title: "Последовательности", text: "Пробует повторять действия по порядку, учится помогать."}
+  - {week: 55, title: "Программы и планы", text: "Появляются свои планы и протест против чужих."}
+  - {week: 64, title: "Правила", text: "Проверяет границы, учится договариваться."}
+  - {week: 75, title: "Системы", text: "Осознаёт себя, семью и правила дома."}
