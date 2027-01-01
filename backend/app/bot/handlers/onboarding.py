@@ -5,7 +5,7 @@ import re
 from datetime import date
 
 from aiogram import F, Router
-from aiogram.filters import CommandObject, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
@@ -27,6 +27,10 @@ from app.services.sleep_service import build_context
 from app.services.subscription import ensure_trial, register_referral, reward_referral
 
 router = Router(name="onboarding")
+
+# Текст шагов онбординга — только обычные сообщения: команды («/settings») не должны становиться ответом
+# на вопрос (имя, город…) и не должны молча проглатываться.
+TEXT_ONLY = F.text & ~F.text.startswith("/")
 
 WELCOME = (
     "Привет! Я <b>Дрёма</b> 🌙 — тихая помощница для родителей.\n\n"
@@ -119,11 +123,9 @@ async def cb_features(cq: CallbackQuery) -> None:
     await cq.answer()
 
 
-@router.message(Onboarding.name, F.text)
+@router.message(Onboarding.name, TEXT_ONLY)
 async def on_name(message: Message, state: FSMContext) -> None:
     name = message.text.strip()
-    if name.startswith("/"):
-        return
     if not 1 <= len(name) <= 40:
         await message.answer("Имя должно быть от 1 до 40 символов. Попробуйте ещё раз.")
         return
@@ -175,7 +177,7 @@ def parse_birth(text: str, today: date) -> date | None:
     return d
 
 
-@router.message(Onboarding.birth, F.text)
+@router.message(Onboarding.birth, TEXT_ONLY)
 async def on_birth(message: Message, state: FSMContext) -> None:
     d = parse_birth(message.text, date.today())
     if d is None:
@@ -210,7 +212,7 @@ async def cb_goal(cq: CallbackQuery, state: FSMContext) -> None:
     await cq.answer()
 
 
-@router.message(Onboarding.city, F.text)
+@router.message(Onboarding.city, TEXT_ONLY)
 async def on_city(message: Message, state: FSMContext) -> None:
     city = message.text.strip()[:100]
     zone = find_timezone(city)
@@ -272,7 +274,7 @@ async def cb_bed(cq: CallbackQuery, state: FSMContext) -> None:
     await ask_wake(cq.message, state)
 
 
-@router.message(Onboarding.bedtime_custom, F.text)
+@router.message(Onboarding.bedtime_custom, TEXT_ONLY)
 async def on_bed_custom(message: Message, state: FSMContext) -> None:
     m = parse_hhmm(message.text)
     if m is None:
@@ -299,7 +301,7 @@ async def cb_wake(cq: CallbackQuery, state: FSMContext) -> None:
     await finish(cq.message, cq.from_user, state)
 
 
-@router.message(Onboarding.wake_custom, F.text)
+@router.message(Onboarding.wake_custom, TEXT_ONLY)
 async def on_wake_custom(message: Message, state: FSMContext) -> None:
     m = parse_hhmm(message.text)
     if m is None:
@@ -380,3 +382,10 @@ async def start_add_child(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.update_data(add_child=True)
     await ask_name(message, state)
+
+
+@router.message(StateFilter(Onboarding), F.text.startswith("/"), ~Command("help", "paysupport"))
+async def on_command_during_onboarding(message: Message) -> None:
+    """Команда посреди онбординга (кроме /start, /help и /paysupport): объясняем, а не молчим."""
+    await message.answer("Давайте сначала закончим знакомство — ответьте на вопрос выше 🙂\n"
+                         "Чтобы начать заново, отправьте /start.")
