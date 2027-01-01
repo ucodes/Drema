@@ -48,10 +48,10 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return handle<T>(res)
 }
 
-export async function upload<T = any>(path: string, file: File): Promise<T> {
+export async function upload<T = any>(path: string, files: Record<string, File>, method = 'POST'): Promise<T> {
   const fd = new FormData()
-  fd.append('file', file)
-  const res = await fetch(`/api${path}`, { method: 'POST', headers: headers(false), body: fd })
+  for (const [name, file] of Object.entries(files)) fd.append(name, file)
+  const res = await fetch(`/api${path}`, { method, headers: headers(false), body: fd })
   return handle<T>(res)
 }
 

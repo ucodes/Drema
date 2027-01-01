@@ -25,7 +25,8 @@ an album, family sharing and a subscription paid in Telegram Stars.
 - **Bot:** 10-step onboarding; sleep marks from buttons or free text («вчера спал с 13 до 15»); a pinned message
   with the live status; "time to put down" reminders; quiet hours; a morning summary; day/night polls.
 - **Mini App** (tabs: Sleep, Statistics, Care, Development, Album, For mom): live status, personal wake windows,
-  all sleep charts, feeding/diaper/walk tracking, teeth and growth, a journal, a PDF report, settings.
+  all sleep charts, feeding/diaper/walk tracking, teeth and growth, a month-by-month photo album, a journal,
+  a PDF report, settings.
 - **Age norms** in a YAML file, with corrected age for premature babies (due date), special days
   (illness, teething, trips) and a personal rhythm computed from the last week.
 - **Family:** several children per account, invitations by deep link, silent family messages. The creator can delete a
@@ -367,17 +368,22 @@ names or diary records.
 
 **Logs:** `docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f --tail=100 bot`
 
-**Backup** the database (the uploaded baby photos live in the `media` volume):
+**Backup** the database and the photos. They are separate: the photo files live in the `media` volume and are **not** in
+the database dump.
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db pg_dump -U drema drema | gzip > drema-$(date +%F).sql.gz
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T api tar czf - -C /app/media . > drema-media-$(date +%F).tar.gz
 ```
+
+Photos are shrunk on the phone before upload, so plan for roughly 15 MB per child for a full three-year album.
 
 Run it daily from cron and **copy the files off the server** (another machine or object storage). A backup that lives
 only on the same disk is not a backup. For example, `crontab -e`:
 
 ```cron
 0 3 * * * cd /home/ubuntu/drema && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db pg_dump -U drema drema | gzip > /home/ubuntu/backups/drema-$(date +\%F).sql.gz && find /home/ubuntu/backups -name 'drema-*.sql.gz' -mtime +14 -delete
+30 3 * * 0 cd /home/ubuntu/drema && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T api tar czf - -C /app/media . > /home/ubuntu/backups/drema-media-$(date +\%F).tar.gz && find /home/ubuntu/backups -name 'drema-media-*.tar.gz' -mtime +30 -delete
 ```
 
 **Restore.** The API creates the tables when it starts, so the database has to be recreated first. Stop the
@@ -389,6 +395,7 @@ docker compose $F stop api bot
 docker compose $F exec -T db psql -U drema -d postgres -c "DROP DATABASE drema;" -c "CREATE DATABASE drema OWNER drema;"
 gunzip -c drema-2027-01-01.sql.gz | docker compose $F exec -T db psql -U drema drema
 docker compose $F start api bot
+docker compose $F exec -T api tar xzf - -C /app/media < drema-media-2027-01-01.tar.gz   # the photos
 ```
 
 (Adjust `drema` if you changed `POSTGRES_USER` / `POSTGRES_DB`. This replaces everything in the database.)
@@ -399,7 +406,7 @@ docker compose $F start api bot
 - [ ] `.env` has mode `600` and is not in Git.
 - [ ] Firewall enabled; only `22`, `80`, `443` reachable from outside (checked with `ss` / `nmap`).
 - [ ] SSH password login disabled; the system gets security updates (`sudo apt-get install unattended-upgrades`).
-- [ ] Daily database backup, copied off the server, and a restore that you have tried once.
+- [ ] Daily database backup and a weekly photo backup, copied off the server, and a restore that you have tried once.
 - [ ] The placeholder terms and privacy pages in `webapp/public/legal/` are replaced with real texts.
 - [ ] One real Stars purchase of the cheapest plan went through.
 

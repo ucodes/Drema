@@ -16,6 +16,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -210,6 +211,19 @@ class Note(Base):
     on_date: Mapped[date] = mapped_column(Date)
     kind: Mapped[str] = mapped_column(String(16), default="note")  # note | milestone
     text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = _now_col()
+
+
+class AlbumPhoto(Base):
+    """Фотоальбом: одно фото на каждый месяц жизни, 0 — рождение, 36 — три года."""
+    __tablename__ = "album_photos"
+    __table_args__ = (UniqueConstraint("child_id", "month", name="uq_album_month"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id", ondelete="CASCADE"))
+    month: Mapped[int] = mapped_column(SmallInteger)
+    file: Mapped[str] = mapped_column(String(64))  # имя без расширения, см. services/photos.py
+    author_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = _now_col()
 
 

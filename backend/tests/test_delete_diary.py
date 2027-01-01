@@ -65,7 +65,10 @@ def diary(monkeypatch, tmp_path):
     monkeypatch.setattr(family.settings, "media_dir", tmp_path)
     photo = tmp_path / "child_7.jpg"
     photo.write_bytes(b"jpg")
-    return SimpleNamespace(child=child, people=people, photo=photo, session=FakeSession(child))
+    album = tmp_path / "album" / "7"
+    album.mkdir(parents=True)
+    (album / "x.jpg").write_bytes(b"jpg")
+    return SimpleNamespace(child=child, people=people, photo=photo, album=album, session=FakeSession(child))
 
 
 async def test_creator_deletes_diary_with_photo(diary):
@@ -74,6 +77,7 @@ async def test_creator_deletes_diary_with_photo(diary):
     assert [(u.id, was_open) for u, was_open in members] == [(1, True), (2, True)]
     assert diary.session.deleted == [diary.child] and diary.session.commits == 1
     assert not diary.photo.exists()
+    assert not diary.album.exists()
     assert all(u.active_child_id is None for u, _m in diary.people)
 
 

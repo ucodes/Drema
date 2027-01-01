@@ -4,6 +4,7 @@ import PaySheet from '../components/PaySheet'
 import Sheet, { Switch } from '../components/Sheet'
 import { api, isPremiumError, upload } from '../lib/api'
 import { hhmmToMin, mmToHHMM, todayIn } from '../lib/format'
+import { shrink } from '../lib/image'
 import { go } from '../lib/router'
 import { useApp } from '../lib/store'
 import { addToHomeScreen, confirmDialog, openTelegramLink, shareLink } from '../lib/telegram'
@@ -91,7 +92,7 @@ export default function SettingsPage() {
   }
   const uploadPhoto = async (f: File) => {
     try {
-      await upload(`/children/${child.id}/photo`, f)
+      await upload(`/children/${child.id}/photo`, { file: await shrink(f, 800) })
       setPhotoV((v) => v + 1)
       await refreshMe()
       toast('Фото обновлено')
@@ -197,7 +198,7 @@ export default function SettingsPage() {
           <Avatar child={child} size={64} version={photoV} />
           {isCreator ? (
             <>
-              <input ref={photoRef} type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+              <input ref={photoRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
               <button className="btn" onClick={() => photoRef.current?.click()}>📷 Сменить фото</button>
             </>
           ) : (

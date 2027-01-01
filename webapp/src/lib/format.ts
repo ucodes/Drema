@@ -56,6 +56,13 @@ export function todayIn(tz: string, d = new Date()): string {
   return parts
 }
 
+/** Полных месяцев между датами YYYY-MM-DD */
+export function monthsBetween(from: string, to: string): number {
+  const [y1, m1, d1] = from.split('-').map(Number)
+  const [y2, m2, d2] = to.split('-').map(Number)
+  return Math.max(0, (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0))
+}
+
 /** Локальные дата+время ребёнка → ISO UTC. Работает для любых IANA-зон через подбор смещения. */
 export function localToIso(date: string, time: string, tz: string): string {
   const [y, mo, d] = date.split('-').map(Number)

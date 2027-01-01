@@ -198,3 +198,17 @@ details summary { cursor: pointer; color: var(--accent); font-size: 14px; margin
 .teeth-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
 .teeth-form input { background: var(--card); min-width: 0; font-weight: 600; }
 .teeth-remove { padding: 8px; margin: -8px; color: var(--red); font-weight: 600; }
+
+/* Фотоальбом по месяцам */
+.album-big { position: relative; margin-top: 12px; border-radius: 16px; overflow: hidden; background: var(--card-2); min-height: 200px; }
+.album-big img { display: block; width: 100%; max-height: 70vh; object-fit: cover; }
+.album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.album-cell { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 2px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; font-size: 13px; color: var(--muted); }
+.album-cell b { font-size: 20px; color: var(--text); }
+.album-cell.full { border-color: transparent; background: var(--card-2); }
+.album-cell.now, .album-cell.on { border-color: var(--accent); }
+.album-cell img { width: 100%; height: 100%; object-fit: cover; }
+.album-badge { position: absolute; right: 6px; bottom: 6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 99px;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+.album-wait { position: absolute; inset: 0; background: var(--card-2); }

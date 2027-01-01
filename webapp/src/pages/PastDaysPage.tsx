@@ -54,7 +54,7 @@ export default function PastDaysPage() {
   }
   const importCsv = async (file: File) => {
     try {
-      const r = await upload<{ added: number; errors: string[] }>(`/children/${child.id}/sleeps/import`, file)
+      const r = await upload<{ added: number; errors: string[] }>(`/children/${child.id}/sleeps/import`, { file })
       toast(`Импортировано снов: ${r.added}${r.errors.length ? `, ошибок: ${r.errors.length}` : ''}`)
       await load()
       refresh()

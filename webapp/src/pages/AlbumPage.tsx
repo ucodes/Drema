@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Paywall } from '../components/PaySheet'
+import PhotoAlbum from '../components/PhotoAlbum'
 import { api, isPremiumError } from '../lib/api'
 import { dateLabel, monthLabel, todayIn } from '../lib/format'
 import { useApp } from '../lib/store'
@@ -57,6 +58,8 @@ export default function AlbumPage() {
 
   return (
     <div>
+      <PhotoAlbum key={child.id} child={child} onPremium={() => setPremium(false)} />
+
       <div className="card">
         <h3>Страница журнала</h3>
         <div className="row between">

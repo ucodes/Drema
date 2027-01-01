@@ -12,6 +12,7 @@ from app.config import settings
 from app.core.timeutil import utcnow
 from app.models import DEFAULT_NOTIFY, Child, Invite, Membership, User
 from app.services.accounts import child_members, get_membership
+from app.services.photos import remove_album
 
 log = logging.getLogger(__name__)
 
@@ -94,6 +95,7 @@ async def delete_diary(session: AsyncSession, child_id: int, user: User) -> list
             (settings.media_dir / photo).unlink(missing_ok=True)
         except OSError:
             log.warning("photo %s was not removed", photo, exc_info=True)
+    remove_album(child_id)
     return members
 
 
