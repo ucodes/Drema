@@ -123,7 +123,7 @@ async def cb_notify(cq: CallbackQuery) -> None:
             return
         m = await get_membership(s, child.id, user.id)
         await cq.message.answer("🔔 <b>Что присылает бот</b>\nНажмите, чтобы включить или выключить. "
-                                "«За N» — за сколько минут предупреждать «пора укладывать».",
+                                "За сколько минут предупреждать «пора укладывать»",
                                 reply_markup=kb.notify_kb(notify_settings(m), user.notify_all_off))
     await cq.answer()
 
