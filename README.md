@@ -28,7 +28,8 @@ an album, family sharing and a subscription paid in Telegram Stars.
   all sleep charts, feeding/diaper/walk tracking, teeth and growth, a journal, a PDF report, settings.
 - **Age norms** in a YAML file, with corrected age for premature babies (due date), special days
   (illness, teething, trips) and a personal rhythm computed from the last week.
-- **Family:** several children per account, invitations by deep link, silent family messages.
+- **Family:** several children per account, invitations by deep link, silent family messages. The creator can delete a
+  diary for good (bot: `/family`, app: Settings → «Удалить дневник»).
 - **Access:** 7-day free trial, then monthly or yearly access for Telegram Stars. No auto-renewal.
   Referrals give +3 days.
 - **Admin page:** users, activity, access, payments and a user list, visible only to `ADMIN_IDS`.

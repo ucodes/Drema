@@ -44,6 +44,8 @@ export default function SettingsPage() {
   const [sp, setSp] = useState({ date: '', kind: 'sick' })
   const [photoV, setPhotoV] = useState(0)
   const [addChild, setAddChild] = useState(false)
+  const [delChild, setDelChild] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [baby, setBaby] = useState({ name: '', gender: '', birth: '', due: '', city: '' })
   const [regime, setRegime] = useState({ wake: '', bed: '', naps: '', strict: false })
   const [nb, setNb] = useState({ name: '', gender: 'm', birth: '' })
@@ -66,6 +68,7 @@ export default function SettingsPage() {
 
   if (!me || !child) return null
   const isCreator = child.role === 'creator'
+  const others = family?.members.filter((m) => m.id !== family.me) || []
   const sub = me.subscription
 
   const saveChild = async (patch: Record<string, unknown>, msg = 'Сохранено') => {
@@ -136,6 +139,20 @@ export default function SettingsPage() {
     toast(r.message)
     await refreshMe()
     go('sleep')
+  }
+  const deleteDiary = async () => {
+    setDeleting(true)
+    try {
+      const r = await api(`/children/${child.id}`, { method: 'DELETE' })
+      setDelChild(false)
+      toast(r.message)
+      await refreshMe()
+      go('sleep')
+    } catch (e) {
+      toast((e as Error).message)
+    } finally {
+      setDeleting(false)
+    }
   }
   const createChild = async () => {
     try {
@@ -319,6 +336,7 @@ export default function SettingsPage() {
         ))}
         <button className="btn primary block" style={{ marginTop: 8 }} onClick={invite}>👨‍👩‍👧 Пригласить в дневник</button>
         {!isCreator && <button className="btn ghost block" onClick={leaveDiary}>Выйти из дневника</button>}
+        {isCreator && <button className="btn ghost danger block" style={{ marginTop: 8 }} onClick={() => setDelChild(true)}>🗑 Удалить дневник</button>}
       </Section>
 
       <Section title="Ещё">
@@ -343,6 +361,16 @@ export default function SettingsPage() {
             </div>
             <input type="date" value={nb.birth} max={todayIn(child.timezone)} onChange={(e) => setNb({ ...nb, birth: e.target.value })} />
             <button className="btn primary block" onClick={createChild}>Создать</button>
+          </div>
+        </Sheet>
+      )}
+      {delChild && (
+        <Sheet title="Удалить дневник?" onClose={() => setDelChild(false)}>
+          <div className="stack">
+            <p>Дневник <b>{child.name || 'Малыш'}</b> будет удалён навсегда: сон, уход, рост, зубки, заметки и фото. Восстановить записи будет нельзя.</p>
+            {others.length > 0 && <p>Он исчезнет и у остальных участников: {others.map((m) => m.name).join(', ')}.</p>}
+            <button className="btn danger block" onClick={deleteDiary} disabled={deleting}>Удалить навсегда</button>
+            <button className="btn ghost block" onClick={() => setDelChild(false)} disabled={deleting}>Отмена</button>
           </div>
         </Sheet>
       )}

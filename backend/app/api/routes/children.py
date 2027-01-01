@@ -16,6 +16,8 @@ from app.config import settings
 from app.core.geo import find_timezone
 from app.core.timeutil import tz
 from app.models import SPECIAL_KINDS, SpecialDay
+from app.services.family import delete_diary
+from app.services.notify import after_diary_deleted
 
 router = APIRouter(prefix="/api/children/{child_id}", tags=["children"])
 
@@ -71,6 +73,17 @@ async def patch_child(body: ChildPatch, acc: Access = Depends(child_access)) -> 
         allowed = {k: body.regime[k] for k in ("desired_wake", "desired_bedtime", "naps", "strict") if k in body.regime}
         c.regime = allowed
     return child_dict(c, acc.membership.role)
+
+
+@router.delete("")
+async def remove_child(acc: Access = Depends(child_access)) -> dict:
+    """Удалить дневник со всеми записями. Подписка не нужна: свои данные можно удалить всегда."""
+    name = acc.child.name
+    members = await delete_diary(acc.session, acc.child.id, acc.user)
+    if members is None:
+        raise HTTPException(403, "Удалить дневник может только его создатель")
+    await after_diary_deleted(acc.session, name, acc.user, members)
+    return {"message": "Дневник удалён"}
 
 
 @router.post("/photo")

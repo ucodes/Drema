@@ -1,6 +1,7 @@
-"""Семья: приглашения, участники, выход из дневника."""
+"""Семья: приглашения, участники, выход из дневника и его удаление."""
 from __future__ import annotations
 
+import logging
 import secrets
 from datetime import timedelta
 
@@ -11,6 +12,8 @@ from app.config import settings
 from app.core.timeutil import utcnow
 from app.models import DEFAULT_NOTIFY, Child, Invite, Membership, User
 from app.services.accounts import child_members, get_membership
+
+log = logging.getLogger(__name__)
 
 INVITE_DAYS = 7
 
@@ -57,10 +60,8 @@ async def leave(session: AsyncSession, child_id: int, user: User) -> str:
     child = await session.get(Child, child_id)
     if m.role == "creator":
         if not others:
-            await session.delete(child)
-            await session.flush()
-            user.active_child_id = None
-            return "Дневник удалён."
+            # Молча не удаляем: для этого есть отдельная кнопка с предупреждением
+            return "Вы единственный участник. Если дневник больше не нужен, используйте «Удалить дневник»."
         new_u, new_m = others[0]
         new_m.role = "creator"
         child.created_by_id = new_u.id
@@ -69,6 +70,31 @@ async def leave(session: AsyncSession, child_id: int, user: User) -> str:
         user.active_child_id = None
     await session.flush()
     return "Вы вышли из дневника."
+
+
+async def delete_diary(session: AsyncSession, child_id: int, user: User) -> list[tuple[User, bool]] | None:
+    """Удалить дневник со всеми записями и фото. Может только создатель, иначе None.
+
+    Возвращает бывших участников и признак «этот дневник был у него открыт» — чтобы сообщить им об удалении.
+    """
+    me = await get_membership(session, child_id, user.id)
+    if me is None or me.role != "creator":
+        return None
+    members = [(u, u.active_child_id == child_id) for u, _m in await child_members(session, child_id)]
+    for u, was_open in members:
+        if was_open:
+            u.active_child_id = None
+    child = await session.get(Child, child_id)
+    photo = child.photo_path
+    await session.delete(child)  # сны, уход, заметки и остальное удаляет база (ON DELETE CASCADE)
+    # Файл вернуть нельзя, поэтому сначала фиксируем удаление в базе
+    await session.commit()
+    if photo:
+        try:
+            (settings.media_dir / photo).unlink(missing_ok=True)
+        except OSError:
+            log.warning("photo %s was not removed", photo, exc_info=True)
+    return members
 
 
 async def remove_member(session: AsyncSession, child_id: int, by_user_id: int, member_user_id: int) -> str:
