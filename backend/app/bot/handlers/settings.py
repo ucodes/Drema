@@ -21,7 +21,7 @@ from app.services.accounts import get_membership, notify_settings, user_children
 from app.services.family import referral_link
 from app.services.notify import update_pin
 from app.services.sleep_service import build_context
-from app.services.subscription import active_until, is_premium_child
+from app.services.subscription import active_until, is_premium_child, is_unlimited
 
 router = Router(name="settings")
 
@@ -36,7 +36,8 @@ async def on_settings(message: Message) -> None:
             return
         kids = await user_children(s, user.id)
         until = await active_until(s, user.id)
-        access = f"Доступ до {until.strftime('%d.%m.%Y')}" if until else "Подписка не оформлена"
+        access = "Доступ бессрочный" if is_unlimited(user.id) else \
+            f"Доступ до {until.strftime('%d.%m.%Y')}" if until else "Подписка не оформлена"
         await message.answer(
             f"⚙️ <b>Настройки</b>\nДневник: <b>{child_name(child.name)}</b>\n{access}",
             reply_markup=kb.settings_kb(len(kids) > 1),
@@ -96,7 +97,9 @@ async def _pay_text(tg_user) -> str:
         user, _ = await load(s, tg_user)
         until = await active_until(s, user.id)
     text = "⭐ <b>Тарифы Дрёмы</b>\nОплата — Telegram Stars, без автосписаний.\n"
-    if until:
+    if is_unlimited(tg_user.id):
+        text += "У вас бессрочный доступ — платить не нужно.\n"
+    elif until:
         text += f"Сейчас доступ до {until.strftime('%d.%m.%Y')}.\n"
     text += ("\nПо подписке: статистика и графики, подсказки «пора укладывать», семья, уход, развитие, PDF.\n"
              "Бесплатно навсегда: отметки сна и живой статус.")

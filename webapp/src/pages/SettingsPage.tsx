@@ -164,14 +164,15 @@ export default function SettingsPage() {
       <Section title="Доступ">
         <div className="row between">
           <div>
-            <b>{sub.active ? (sub.plan === 'trial' ? 'Пробный период' : 'Подписка активна') : 'Бесплатная версия'}</b>
+            <b>{sub.unlimited ? 'Бессрочный доступ' : sub.active ? (sub.plan === 'trial' ? 'Пробный период' : 'Подписка активна') : 'Бесплатная версия'}</b>
             <div className="small muted">
-              {sub.active && sub.until ? `до ${new Date(sub.until).toLocaleDateString('ru-RU')} · осталось дней: ${sub.days_left}` : 'Базовые отметки сна доступны всегда'}
+              {sub.unlimited ? 'Все функции открыты, оплата не нужна' : sub.active && sub.until ? `до ${new Date(sub.until).toLocaleDateString('ru-RU')} · осталось дней: ${sub.days_left}` : 'Базовые отметки сна доступны всегда'}
             </div>
           </div>
-          <button className="btn primary" onClick={() => setPay(true)}>{sub.active ? 'Продлить' : 'Оформить'}</button>
+          {!sub.unlimited && <button className="btn primary" onClick={() => setPay(true)}>{sub.active ? 'Продлить' : 'Оформить'}</button>}
         </div>
-        <p className="small muted">Автосписаний нет: продление только по вашему желанию.</p>
+        {!sub.unlimited && <p className="small muted">Автосписаний нет: продление только по вашему желанию.</p>}
+        {me.is_admin && <button className="list-item" onClick={() => go('admin')}><span className="grow">📈 Статистика сервиса</span>›</button>}
       </Section>
 
       <Section title="О малыше">

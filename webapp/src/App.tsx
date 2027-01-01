@@ -5,6 +5,7 @@ import Mascot from './components/Mascot'
 import { AppProvider, useApp } from './lib/store'
 import { useRoute } from './lib/router'
 import { onThemeChange, setChromeColor, telegramScheme } from './lib/telegram'
+import AdminPage from './pages/AdminPage'
 import AlbumPage from './pages/AlbumPage'
 import CarePage from './pages/CarePage'
 import DevelopmentPage from './pages/DevelopmentPage'
@@ -48,11 +49,13 @@ function Shell() {
     )
   }
   if (route === 'features') return <div className="app"><FeaturesPage /></div>
+  if (route === 'admin' && me.is_admin) return <div className="app"><AdminPage /></div>
   if (!child) return <div className="app"><WelcomePage /></div>
 
   const pages = {
     sleep: <SleepPage />, stats: <StatsPage />, care: <CarePage />, dev: <DevelopmentPage />, album: <AlbumPage />,
     mom: <MomPage />, settings: <SettingsPage />, features: <FeaturesPage />, past: <PastDaysPage />,
+    admin: <SettingsPage />, // не администратор: обычные настройки
   }
   return (
     <>

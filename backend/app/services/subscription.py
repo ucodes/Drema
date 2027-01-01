@@ -55,7 +55,14 @@ async def extend(session: AsyncSession, user_id: int, plan: str, days: int, star
     return sub
 
 
+def is_unlimited(user_id: int) -> bool:
+    """Администраторы (ADMIN_IDS) пользуются всем бесплатно и бессрочно."""
+    return user_id in settings.admins
+
+
 async def is_premium_user(session: AsyncSession, user_id: int) -> bool:
+    if is_unlimited(user_id):
+        return True
     until = await active_until(session, user_id)
     return bool(until and until > utcnow())
 
@@ -65,7 +72,10 @@ async def is_premium_child(session: AsyncSession, child: Child) -> bool:
     return await is_premium_user(session, child.created_by_id)
 
 
-async def days_left(session: AsyncSession, user_id: int) -> int:
+async def days_left(session: AsyncSession, user_id: int) -> int | None:
+    """Сколько дней доступа осталось; None — доступ бессрочный."""
+    if is_unlimited(user_id):
+        return None
     until = await active_until(session, user_id)
     if not until:
         return 0

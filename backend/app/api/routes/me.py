@@ -16,7 +16,7 @@ from app.db import get_session
 from app.models import User
 from app.services.accounts import create_child, get_active_child, get_membership, notify_settings, user_children
 from app.services.family import referral_link
-from app.services.subscription import active_until, current_plan, days_left, ensure_trial, plans
+from app.services.subscription import active_until, current_plan, days_left, ensure_trial, is_unlimited, plans
 
 router = APIRouter(prefix="/api", tags=["me"])
 
@@ -36,8 +36,9 @@ async def config() -> dict:
 async def me(user: User = Depends(current_user), session: AsyncSession = Depends(get_session)) -> dict:
     kids = await user_children(session, user.id)
     active = await get_active_child(session, user)
+    unlimited = is_unlimited(user.id)
     plan = await current_plan(session, user.id)
-    until = await active_until(session, user.id)
+    until = None if unlimited else await active_until(session, user.id)
     return {
         "id": user.id, "first_name": user.first_name, "theme": user.theme, "prefs": user.prefs or {},
         "quiet_hours": user.quiet_hours, "notify_all_off": user.notify_all_off,
@@ -45,7 +46,9 @@ async def me(user: User = Depends(current_user), session: AsyncSession = Depends
         "children": [child_dict(c, m.role) for c, m in kids],
         "active_child_id": active.id if active else None,
         "subscription": {"plan": plan.plan if plan else None, "until": iso(until),
-                         "days_left": await days_left(session, user.id), "active": bool(plan)},
+                         "days_left": await days_left(session, user.id), "active": unlimited or bool(plan),
+                         "unlimited": unlimited},
+        "is_admin": user.id in settings.admins,
         "referral_link": referral_link(user.referral_code),
         "bot_link": f"https://t.me/{settings.bot_username}",
     }

@@ -6,7 +6,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import album, care, children, development, family, me, sleep, stats
+from app.api.routes import admin, album, care, children, development, family, me, sleep, stats
 from app.config import settings
 
 logging.basicConfig(level=logging.INFO)
@@ -18,5 +18,5 @@ if settings.debug:
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 for r in (me.router, children.router, sleep.router, stats.router, care.router, development.router, album.router,
-          family.router):
+          family.router, admin.router):
     app.include_router(r)

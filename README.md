@@ -31,6 +31,7 @@ an album, family sharing and a subscription paid in Telegram Stars.
 - **Family:** several children per account, invitations by deep link, silent family messages.
 - **Access:** 7-day free trial, then monthly or yearly access for Telegram Stars. No auto-renewal.
   Referrals give +3 days.
+- **Admin page:** users, activity, access, payments and a user list, visible only to `ADMIN_IDS`.
 
 ## 2. Tech stack and layout
 
@@ -71,6 +72,7 @@ Everything is configured through `.env` (copy `.env.example`). The file is in `.
 | `DATABASE_URL` | Only for running **without** Docker (points to `localhost`). Ignored by docker compose. |
 | `DEBUG` | `true` enables `DEV_AUTH_USER_ID` and the API docs. **Must be `false` in production.** |
 | `DEV_AUTH_USER_ID` | Log in to the Mini App in a plain browser as this Telegram ID (development only; leave empty in production). |
+| `ADMIN_IDS` | Telegram IDs of the owners, comma-separated. They get free access with no time limit and the admin page ([7.8](#78-operations)). Numbers only, not usernames. |
 | `PRICE_MONTH_STARS`, `PRICE_YEAR_STARS` | Subscription prices in Telegram Stars (default 250 and 1990). |
 | `TRIAL_DAYS`, `REFERRAL_BONUS_DAYS` | Trial length (7) and referral bonus (3). |
 
@@ -145,7 +147,7 @@ cd webapp && npx tsc --noEmit                               # type-check the Min
 ```
 
 The tests are pure (no database): text parser, age norms, sleep classification, personal windows and forecast, hints
-and quiet hours, statistics, the Telegram `initData` signature check and the demo-profile ranges.
+and quiet hours, statistics, the Telegram `initData` signature check, admin access and the demo-profile ranges.
 
 ## 7. Deploy to a VPS (Docker + Caddy)
 
@@ -293,6 +295,7 @@ WEBAPP_URL=https://drema.example.com
 POSTGRES_PASSWORD=<see below>
 DEBUG=false
 DEV_AUTH_USER_ID=
+ADMIN_IDS=<your Telegram ID, see 7.8; can be added later>
 ```
 
 - Generate the database password with `openssl rand -hex 24`. Use only letters and digits: compose puts it into a URL.
@@ -339,6 +342,23 @@ docker image prune -f           # remove old images to save disk
 ```
 
 A restart of the bot drops in-progress onboarding dialogs (their state is kept in memory); saved data is not affected.
+
+**Free access and the admin page.** Send `/start` to the bot first, then look up your numeric Telegram ID:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec db sh -c \
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select id, first_name, username, created_at from users order by created_at limit 20"'
+```
+
+Put it in `.env` as `ADMIN_IDS=123456789` (several: `ADMIN_IDS=123456789,987654321`) and recreate the containers that read it:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d api bot
+```
+
+Access follows the **creator** of a diary, so everyone you invite to your child's diary uses it for free as well.
+The admin page is in the Mini App: **Settings → «Статистика сервиса»**. It shows counts and accounts, never children's
+names or diary records.
 
 **Logs:** `docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f --tail=100 bot`
 
@@ -394,8 +414,8 @@ docker compose $F start api bot
 ## 8. Telegram Stars payments
 
 Invoices use the `XTR` currency with no payment provider, so there is nothing to configure in @BotFather. Prices are
-`PRICE_MONTH_STARS` and `PRICE_YEAR_STARS`. There is no auto-renewal: when access ends, the bot reminds the user and
-offers to renew. `/paysupport` is a command that Telegram requires every bot that accepts payments to provide.
+`PRICE_MONTH_STARS` and `PRICE_YEAR_STARS`. There is no auto-renewal and no reminder when access ends: paid
+features close and offer to subscribe. `/paysupport` is a command that Telegram requires every bot that accepts payments to provide.
 
 ## 9. Extension points
 

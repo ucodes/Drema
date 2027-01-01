@@ -28,7 +28,8 @@ export interface Me {
   onboarding_done: boolean
   children: Child[]
   active_child_id: number | null
-  subscription: { plan: string | null; until: string | null; days_left: number; active: boolean }
+  subscription: { plan: string | null; until: string | null; days_left: number | null; active: boolean; unlimited: boolean }
+  is_admin: boolean
   referral_link: string
   bot_link: string
 }
@@ -69,7 +70,7 @@ export interface PlanItem { type: string; planned: number; start: number; actual
 export interface Home {
   child_id: number
   premium: boolean
-  days_left: number
+  days_left: number | null // null — бессрочный доступ
   status: { state: string; text: string; since: string | null; minutes: number | null; sleep_id: number | null; kind: string | null }
   day: { awake_min: number; expected_awake_min: number; remaining_min: number; sleep_today_min: number; day_wake: string | null }
   suggestion: Suggestion | null

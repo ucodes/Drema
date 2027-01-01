@@ -34,7 +34,7 @@ export default function Header() {
   if (!me || !child) return null
   const sub = me.subscription
   const isCreator = child.role === 'creator'
-  const daysLeft = home?.days_left ?? sub.days_left
+  const daysLeft = home ? home.days_left : sub.days_left
   const awake = home ? home.day.awake_min + (home.status.state === 'awake' ? 0 : 0) : 0
   const expected = home?.day.expected_awake_min || 0
   const pct = expected ? Math.min(100, (awake / expected) * 100) : 0
@@ -61,8 +61,8 @@ export default function Header() {
           <div className="header-status">{liveStatus(home, child, now)}</div>
         </div>
         <div className="sub-badge">
-          {home?.premium ? <span>ещё {daysLeft} дн.</span> : <span>без подписки</span>}
-          {isCreator && <button onClick={() => setPay(true)}>Продлить</button>}
+          {!home?.premium ? <span>без подписки</span> : daysLeft === null ? <span>бессрочно</span> : <span>ещё {daysLeft} дн.</span>}
+          {isCreator && !sub.unlimited && <button onClick={() => setPay(true)}>Продлить</button>}
         </div>
       </div>
       {home?.day.day_wake && (

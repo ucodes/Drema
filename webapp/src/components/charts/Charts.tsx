@@ -49,6 +49,22 @@ export function SleepByDayChart({ data }: { data: any[] }) {
   )
 }
 
+/** Счётчик по дням (страница администратора) */
+export function DailyCountChart({ data, name }: { data: { date: string; value: number }[]; name: string }) {
+  const label = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+  return (
+    <ResponsiveContainer width="100%" height={150}>
+      <BarChart data={data} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
+        <CartesianGrid vertical={false} stroke="var(--line)" />
+        <XAxis dataKey="date" tickFormatter={label} tick={tick} axisLine={false} tickLine={false} interval={6} />
+        <YAxis tick={tick} axisLine={false} tickLine={false} allowDecimals={false} />
+        <Tooltip content={<TT />} cursor={{ fill: 'var(--card-2)' }} />
+        <Bar dataKey="value" name={name} fill="var(--night)" radius={[4, 4, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  )
+}
+
 export function SettleChart({ data }: { data: any[] }) {
   return (
     <ResponsiveContainer width="100%" height={150}>

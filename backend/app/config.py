@@ -1,6 +1,7 @@
 from functools import cached_property
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -18,6 +19,9 @@ class Settings(BaseSettings):
     debug: bool = False
     dev_auth_user_id: int | None = None
 
+    # Telegram ID администраторов через запятую: бессрочный бесплатный доступ и страница статистики
+    admin_ids: str = ""
+
     # Подписка (цены в Telegram Stars)
     price_month_stars: int = 250
     price_year_stars: int = 1990
@@ -31,6 +35,18 @@ class Settings(BaseSettings):
 
     media_dir: Path = BASE_DIR.parent / "media"
     norms_path: Path = BASE_DIR / "data" / "norms.yaml"
+
+    @field_validator("admin_ids")
+    @classmethod
+    def _check_admin_ids(cls, v: str) -> str:
+        bad = [p for p in v.split(",") if p.strip() and not p.strip().isdecimal()]
+        if bad:
+            raise ValueError(f"ADMIN_IDS: нужны числовые Telegram ID через запятую, а не {', '.join(bad)}")
+        return v
+
+    @cached_property
+    def admins(self) -> frozenset[int]:
+        return frozenset(int(p) for p in self.admin_ids.split(",") if p.strip())
 
     @cached_property
     def webapp_is_https(self) -> bool:
