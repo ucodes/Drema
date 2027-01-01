@@ -8,7 +8,7 @@ interface Stats {
   users: { total: number; new_today: number; new_7d: number; new_30d: number; expecting: number }
   active: { today: number; d7: number; d30: number }
   funnel: { started: number; with_diary: number; marked: number; paid: number }
-  access: { paid: number; trial: number; free: number; admin: number }
+  access: { paid: number; trial: number; free: number; gift: number; admin: number }
   payments: {
     count: number; stars_total: number; stars_30d: number
     by_plan: Record<'month' | 'year', { count: number; stars: number }>
@@ -21,12 +21,13 @@ interface Stats {
 }
 interface UserRow {
   id: number; first_name: string; username: string | null; joined: string
-  access: 'admin' | 'paid' | 'trial' | 'free'; until: string | null; diaries: number; last_mark: string | null
+  access: 'admin' | 'gift' | 'paid' | 'trial' | 'free'; until: string | null; diaries: number; last_mark: string | null
 }
 
 const PAGE = 30
 const ACCESS: Record<UserRow['access'], string> = {
-  paid: '⭐ Подписка', trial: '🎁 Пробный / бонус', free: 'Бесплатная версия', admin: '🔑 Администратор',
+  paid: '⭐ Подписка', trial: '🎁 Пробный / бонус', free: 'Бесплатная версия',
+  gift: '💝 Бесплатный доступ', admin: '🔑 Администратор',
 }
 const num = (n: number) => n.toLocaleString('ru-RU')
 const day = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: '2-digit' })
@@ -140,7 +141,8 @@ export default function AdminPage() {
 
       <Card title="Доступ сейчас">
         <Bars total={u.total} rows={[
-          [ACCESS.paid, access.paid], [ACCESS.trial, access.trial], [ACCESS.free, access.free], [ACCESS.admin, access.admin],
+          [ACCESS.paid, access.paid], [ACCESS.trial, access.trial], [ACCESS.free, access.free],
+          [ACCESS.gift, access.gift], [ACCESS.admin, access.admin],
         ]} />
       </Card>
 

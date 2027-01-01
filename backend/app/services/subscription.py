@@ -56,8 +56,8 @@ async def extend(session: AsyncSession, user_id: int, plan: str, days: int, star
 
 
 def is_unlimited(user_id: int) -> bool:
-    """Администраторы (ADMIN_IDS) пользуются всем бесплатно и бессрочно."""
-    return user_id in settings.admins
+    """ADMIN_IDS и FREE_IDS пользуются всем бесплатно и бессрочно."""
+    return user_id in settings.admins or user_id in settings.free_users
 
 
 async def is_premium_user(session: AsyncSession, user_id: int) -> bool:

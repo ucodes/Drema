@@ -73,6 +73,7 @@ Everything is configured through `.env` (copy `.env.example`). The file is in `.
 | `DEBUG` | `true` enables `DEV_AUTH_USER_ID` and the API docs. **Must be `false` in production.** |
 | `DEV_AUTH_USER_ID` | Log in to the Mini App in a plain browser as this Telegram ID (development only; leave empty in production). |
 | `ADMIN_IDS` | Telegram IDs of the owners, comma-separated. They get free access with no time limit and the admin page ([7.8](#78-operations)). Numbers only, not usernames. |
+| `FREE_IDS` | Telegram IDs that get free access with no time limit but **not** the admin page, e.g. friends. Same format. |
 | `PRICE_MONTH_STARS`, `PRICE_YEAR_STARS` | Subscription prices in Telegram Stars (default 250 and 1990). |
 | `TRIAL_DAYS`, `REFERRAL_BONUS_DAYS` | Trial length (7) and referral bonus (3). |
 
@@ -296,6 +297,7 @@ POSTGRES_PASSWORD=<see below>
 DEBUG=false
 DEV_AUTH_USER_ID=
 ADMIN_IDS=<your Telegram ID, see 7.8; can be added later>
+FREE_IDS=<IDs of friends who use it for free; optional>
 ```
 
 - Generate the database password with `openssl rand -hex 24`. Use only letters and digits: compose puts it into a URL.
@@ -350,7 +352,9 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec db sh -c \
   'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select id, first_name, username, created_at from users order by created_at limit 20"'
 ```
 
-Put it in `.env` as `ADMIN_IDS=123456789` (several: `ADMIN_IDS=123456789,987654321`) and recreate the containers that read it:
+Put it in `.env` as `ADMIN_IDS=123456789` (several: `ADMIN_IDS=123456789,987654321`).
+To give someone free access **without** the admin page, put their ID in `FREE_IDS` instead. Then recreate the
+containers that read these settings:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d api bot

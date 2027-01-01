@@ -61,11 +61,13 @@ async def overview(s: AsyncSession, tzname: str) -> dict:
     with_diary = await _scalar(s, select(func.count(distinct(Membership.user_id))))
     marked = await _scalar(s, select(func.count(distinct(marks.c.user_id))))
 
-    # Доступ: админы — отдельно, остальные — ровно в одной группе
+    # Доступ: каждый пользователь ровно в одной группе; ADMIN_IDS и FREE_IDS важнее подписки
     admins = settings.admins
+    gifted = settings.free_users - admins
     admin_count = await _scalar(s, users.where(User.id.in_(admins))) if admins else 0
+    gift_count = await _scalar(s, users.where(User.id.in_(gifted))) if gifted else 0
     live = select(func.count(distinct(Subscription.user_id))).where(
-        Subscription.ends_at > now, Subscription.user_id.not_in(admins))
+        Subscription.ends_at > now, Subscription.user_id.not_in(admins | gifted))
     with_access = await _scalar(s, live)
     paid_now = await _scalar(s, live.where(Subscription.plan.in_(PAID_PLANS)))
 
@@ -91,7 +93,7 @@ async def overview(s: AsyncSession, tzname: str) -> dict:
         "active": {"today": await active(1), "d7": await active(7), "d30": await active(SERIES_DAYS)},
         "funnel": {"started": total, "with_diary": with_diary, "marked": marked, "paid": payers},
         "access": {"paid": paid_now, "trial": with_access - paid_now,
-                   "free": total - admin_count - with_access, "admin": admin_count},
+                   "free": total - admin_count - gift_count - with_access, "gift": gift_count, "admin": admin_count},
         "payments": {
             "count": sum(n for n, _ in by_plan.values()),
             "stars_total": sum(stars for _, stars in by_plan.values()),
@@ -140,11 +142,12 @@ async def list_users(s: AsyncSession, limit: int, offset: int) -> dict:
 
     def row(u: User) -> dict:
         until, paid = access.get(u.id, (None, False))
-        kind = "admin" if u.id in settings.admins else "paid" if paid else "trial" if until else "free"
+        kind = ("admin" if u.id in settings.admins else "gift" if u.id in settings.free_users
+                else "paid" if paid else "trial" if until else "free")
         seen = last_mark.get(u.id)
         return {
             "id": u.id, "first_name": u.first_name, "username": u.username, "joined": u.created_at.isoformat(),
-            "access": kind, "until": until.isoformat() if until and kind != "admin" else None,
+            "access": kind, "until": until.isoformat() if until and kind not in ("admin", "gift") else None,
             "diaries": diaries.get(u.id, 0), "last_mark": seen.isoformat() if seen else None,
         }
 
