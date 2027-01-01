@@ -19,7 +19,8 @@ def child_dict(c: Child, role: str | None = None) -> dict:
         "timezone": c.timezone, "city": c.city, "goals": c.goals or [],
         "bedtime_from": c.bedtime_from, "bedtime_to": c.bedtime_to, "wake_from": c.wake_from, "wake_to": c.wake_to,
         "regime": c.regime or {}, "age_text": format_age(c.birth_date, today),
-        "has_photo": bool(c.photo_path), "role": role, "created_by_id": c.created_by_id,
+        "photo_v": c.photo_path,  # новое имя файла при каждой замене
+        "role": role, "created_by_id": c.created_by_id,
     }
 
 

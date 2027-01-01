@@ -22,7 +22,8 @@ async def session_scope() -> AsyncIterator[AsyncSession]:
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:
-    """FastAPI-зависимость."""
+    """FastAPI-зависимость. Подключать со scope="function": тогда запись в базу завершится до ответа клиенту,
+    и следующий его запрос сразу увидит изменения."""
     async with SessionLocal() as session:
         try:
             yield session

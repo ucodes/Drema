@@ -33,7 +33,7 @@ async def config() -> dict:
 
 
 @router.get("/me")
-async def me(user: User = Depends(current_user), session: AsyncSession = Depends(get_session)) -> dict:
+async def me(user: User = Depends(current_user), session: AsyncSession = Depends(get_session, scope="function")) -> dict:
     kids = await user_children(session, user.id)
     active = await get_active_child(session, user)
     unlimited = is_unlimited(user.id)
@@ -60,7 +60,7 @@ class ActiveChildIn(BaseModel):
 
 @router.post("/me/active-child")
 async def set_active(body: ActiveChildIn, user: User = Depends(current_user),
-                     session: AsyncSession = Depends(get_session)) -> dict:
+                     session: AsyncSession = Depends(get_session, scope="function")) -> dict:
     if await get_membership(session, body.child_id, user.id) is None:
         raise HTTPException(404, "Дневник не найден")
     user.active_child_id = body.child_id
@@ -104,7 +104,7 @@ class ChildIn(BaseModel):
 
 @router.post("/children")
 async def add_child(body: ChildIn, user: User = Depends(current_user),
-                    session: AsyncSession = Depends(get_session)) -> dict:
+                    session: AsyncSession = Depends(get_session, scope="function")) -> dict:
     zone = body.timezone or (find_timezone(body.city) if body.city else None) or "Europe/Moscow"
     child = await create_child(session, user, name=(body.name or None), gender=body.gender, birth_date=body.birth_date,
                                timezone=zone, city=body.city, due_date=body.due_date)

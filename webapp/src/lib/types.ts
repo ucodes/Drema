@@ -13,7 +13,7 @@ export interface Child {
   wake_to: number | null
   regime: { desired_wake?: number; desired_bedtime?: number; naps?: number; strict?: boolean }
   age_text: string
-  has_photo: boolean
+  photo_v: string | null // версия фото: меняется при каждой замене
   role: 'creator' | 'member' | null
   created_by_id: number
 }

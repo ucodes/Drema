@@ -43,7 +43,6 @@ export default function SettingsPage() {
   const [family, setFamily] = useState<{ me: number; is_creator: boolean; members: Member[] } | null>(null)
   const [specials, setSpecials] = useState<Special[]>([])
   const [sp, setSp] = useState({ date: '', kind: 'sick' })
-  const [photoV, setPhotoV] = useState(0)
   const [addChild, setAddChild] = useState(false)
   const [delChild, setDelChild] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -93,7 +92,6 @@ export default function SettingsPage() {
   const uploadPhoto = async (f: File) => {
     try {
       await upload(`/children/${child.id}/photo`, { file: await shrink(f, 800) })
-      setPhotoV((v) => v + 1)
       await refreshMe()
       toast('Фото обновлено')
     } catch (e) {
@@ -195,10 +193,14 @@ export default function SettingsPage() {
 
       <Section title="О малыше">
         <div className="row" style={{ marginBottom: 10 }}>
-          <Avatar child={child} size={64} version={photoV} />
+          <Avatar child={child} size={64} />
           {isCreator ? (
             <>
-              <input ref={photoRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+              <input ref={photoRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
+                const f = e.target.files?.[0]
+                e.target.value = '' // чтобы тот же снимок можно было выбрать ещё раз
+                if (f) uploadPhoto(f)
+              }} />
               <button className="btn" onClick={() => photoRef.current?.click()}>📷 Сменить фото</button>
             </>
           ) : (

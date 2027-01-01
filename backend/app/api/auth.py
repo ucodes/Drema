@@ -46,7 +46,7 @@ def validate_init_data(init_data: str, bot_token: str, max_age: int = MAX_AGE_SE
 
 async def current_user(
     authorization: str | None = Header(default=None),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_session, scope="function"),
 ) -> User:
     if authorization and authorization.lower().startswith("tma "):
         try:

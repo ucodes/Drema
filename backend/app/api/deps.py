@@ -28,7 +28,7 @@ class Access:
 
 
 async def child_access(child_id: int, user: User = Depends(current_user),
-                       session: AsyncSession = Depends(get_session)) -> Access:
+                       session: AsyncSession = Depends(get_session, scope="function")) -> Access:
     m = await get_membership(session, child_id, user.id)
     if m is None:
         raise HTTPException(status_code=404, detail="Дневник не найден")

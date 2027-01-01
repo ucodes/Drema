@@ -22,11 +22,11 @@ router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(ad
 
 
 @router.get("/stats")
-async def stats(tz: str = "Europe/Moscow", session: AsyncSession = Depends(get_session)) -> dict:
+async def stats(tz: str = "Europe/Moscow", session: AsyncSession = Depends(get_session, scope="function")) -> dict:
     return await svc.overview(session, tz)
 
 
 @router.get("/users")
 async def users(limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0),
-                session: AsyncSession = Depends(get_session)) -> dict:
+                session: AsyncSession = Depends(get_session, scope="function")) -> dict:
     return await svc.list_users(session, limit, offset)
