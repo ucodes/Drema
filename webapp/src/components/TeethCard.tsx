@@ -120,7 +120,7 @@ export default function TeethCard({ teeth, today, birth, onSave }: {
           <label className="small" htmlFor="tooth-date">Вылез</label>
           <div className="teeth-form">
             <input id="tooth-date" type="date" value={date} min={birth || undefined} max={today} onChange={(e) => setDate(e.target.value)} />
-            <button className="btn teeth-save" onClick={() => save(date)} disabled={busy || !dateOk}>Сохранить</button>
+            <button className="btn primary" onClick={() => save(date)} disabled={busy || !dateOk}>Сохранить</button>
           </div>
           {date && !dateOk && <p className="small">{date > today ? 'Дата ещё не наступила' : 'Дата раньше дня рождения'}</p>}
           <div className="row between small muted">
@@ -139,15 +139,15 @@ export default function TeethCard({ teeth, today, birth, onSave }: {
 function ToothMascot() {
   return (
     <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
-      <circle cx="42" cy="42" r="40" fill="#fff" opacity="0.35" />
+      <circle cx="42" cy="42" r="40" fill="var(--card-2)" />
       <path d="M42 20c-6-5-22-6-24 9-1 10 4 15 6 24 1 7 2 15 7 15 6 0 4-15 11-15s5 15 11 15c5 0 6-8 7-15 2-9 7-14 6-24-2-15-18-14-24-9z"
-        fill="#fff" stroke="#8a5bd0" strokeWidth="2.5" strokeLinejoin="round" />
-      <circle cx="33" cy="36" r="3" fill="#3a2760" />
-      <circle cx="51" cy="36" r="3" fill="#3a2760" />
-      <path d="M36 43q6 6 12 0" stroke="#3a2760" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        fill="#fff" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" />
+      <circle cx="33" cy="36" r="3" fill="#2a2206" />
+      <circle cx="51" cy="36" r="3" fill="#2a2206" />
+      <path d="M36 43q6 6 12 0" stroke="#2a2206" strokeWidth="2.5" fill="none" strokeLinecap="round" />
       <circle cx="28" cy="42" r="3.5" fill="#ff9bb3" opacity="0.7" />
       <circle cx="56" cy="42" r="3.5" fill="#ff9bb3" opacity="0.7" />
-      <path d="M70 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f4c95d" />
+      <path d="M70 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--accent)" />
     </svg>
   )
 }
