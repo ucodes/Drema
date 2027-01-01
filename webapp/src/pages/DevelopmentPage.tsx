@@ -59,10 +59,6 @@ export default function DevelopmentPage() {
 
   return (
     <div>
-      {teeth.length > 0 && (
-        <TeethCard key={child.id} teeth={teeth} today={todayIn(child.timezone)} birth={child.birth_date} onSave={saveTooth} />
-      )}
-
       <div className="card">
         <h3>Рост и вес</h3>
         <div className="small muted">Вес, кг</div>
@@ -77,6 +73,10 @@ export default function DevelopmentPage() {
         </div>
         <button className="btn primary block" style={{ marginTop: 8 }} onClick={addGrowth}>Добавить замер</button>
       </div>
+
+      {teeth.length > 0 && (
+        <TeethCard key={child.id} teeth={teeth} today={todayIn(child.timezone)} birth={child.birth_date} onSave={saveTooth} />
+      )}
 
       {leaps && (
         <div className="card">

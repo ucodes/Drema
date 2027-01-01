@@ -80,10 +80,16 @@ export default function CarePage() {
       </div>
 
       <div className="card">
-        <h3>Подгузник и прогулка</h3>
+        <h3>Подгузник</h3>
         <div className="grid2">
           <button className="btn" onClick={() => add('diaper_wet')}>💧 Мокрый</button>
           <button className="btn" onClick={() => add('diaper_dirty')}>💩 Грязный</button>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Прогулка и купание</h3>
+        <div className="grid2">
           <button className="btn" onClick={() => add('walk', { timer: true })}>🌳 Прогулка</button>
           <button className="btn" onClick={() => add('bath')}>🛁 Купание</button>
         </div>

@@ -58,8 +58,6 @@ export default function AlbumPage() {
 
   return (
     <div>
-      <PhotoAlbum key={child.id} child={child} onPremium={() => setPremium(false)} />
-
       <div className="card">
         <h3>Страница журнала</h3>
         <div className="row between">
@@ -107,6 +105,8 @@ export default function AlbumPage() {
           </div>
         ))}
       </div>
+
+      <PhotoAlbum key={child.id} child={child} onPremium={() => setPremium(false)} />
     </div>
   )
 }
