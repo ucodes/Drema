@@ -131,7 +131,7 @@ export default function SleepPage() {
           ) : (
             <div className="grid2">
               {Object.entries(home.windows).map(([k, v]) => (
-                <div key={k} className="stat"><div className="label">{WINDOW_LABEL[k]}</div><div className="value">{dur(v, true)}</div></div>
+                <div key={k} className="stat"><div className="label">{WINDOW_LABEL[k]}</div><div className="value">{dur(v)}</div></div>
               ))}
             </div>
           )}
