@@ -3,14 +3,17 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timedelta
+from typing import Literal
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import AwareDatetime, BaseModel
+from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import select
 
 from app.api.deps import Access, child_access
 from app.api.effects import after_change
 from app.api.serial import care_dict
+from app.core.feeding import breast_parts, count_feeds
 from app.core.timeutil import fmt_hm, local_date, local_dt, utcnow
 from app.models import CARE_TYPES, CareEvent
 
@@ -18,7 +21,8 @@ router = APIRouter(prefix="/api/children/{child_id}/care", tags=["care"])
 
 LABELS = {"breast_left": "покормили (левая грудь)", "breast_right": "покормили (правая грудь)",
           "bottle": "бутылочка", "solid": "прикорм", "diaper_wet": "мокрый подгузник",
-          "diaper_dirty": "грязный подгузник", "diaper_mixed": "подгузник", "walk": "прогулка", "bath": "купание"}
+          "diaper_dirty": "грязный подгузник", "diaper_mixed": "подгузник", "walk": "прогулка", "bath": "купание",
+          "pump": "сцеживание"}
 TIMER_TYPES = ("breast_left", "breast_right", "walk", "pump")
 
 
@@ -39,7 +43,7 @@ async def list_care(days: int = 1, acc: Access = Depends(child_access)) -> dict:
     return {
         "events": [care_dict(r) for r in rows],
         "summary": {
-            "feeds": cnt["breast_left"] + cnt["breast_right"] + cnt["bottle"],
+            "feeds": count_feeds(today_rows),
             "bottle_ml": sum(r.amount_ml or 0 for r in today_rows if r.type == "bottle"),
             "solids": cnt["solid"],
             "diapers_wet": cnt["diaper_wet"] + cnt["diaper_mixed"],
@@ -91,6 +95,46 @@ async def add_care(body: CareIn, acc: Access = Depends(child_access)) -> dict:
         text += f" {body.amount_ml} мл"
     await after_change(acc.session, acc.child, acc.user, f"{text} в {fmt_hm(start, acc.child.timezone)}")
     return care_dict(row)
+
+
+class PastFeedingIn(BaseModel):
+    kind: Literal["breast", "bottle", "pump"]
+    start: AwareDatetime
+    left_min: int = Field(0, ge=0, le=120)
+    right_min: int = Field(0, ge=0, le=120)
+    last: Literal["left", "right"] | None = None  # какой грудью закончили
+    amount_ml: int | None = Field(None, ge=1, le=1000)
+
+
+@router.post("/past-feeding")
+async def add_past_feeding(body: PastFeedingIn, acc: Access = Depends(child_access)) -> list[dict]:
+    """Кормление, которое забыли отметить вовремя."""
+    await acc.require_premium()
+    now, tzname = utcnow(), acc.child.timezone
+    if body.start > now:
+        raise HTTPException(400, "Это время ещё не наступило")
+    data: dict = {}
+    if body.kind == "breast":
+        parts = breast_parts(body.start, body.left_min, body.right_min, body.last)
+        if not parts:
+            raise HTTPException(400, "Укажите, сколько минут кормили")
+        if parts[-1][2] > now + timedelta(minutes=1):
+            raise HTTPException(400, "Получается, что кормление ещё идёт. Проверьте время начала и минуты")
+        if len(parts) == 2:
+            data = {"feed": uuid4().hex}
+        sides = {"breast_left": f"левая {body.left_min} мин", "breast_right": f"правая {body.right_min} мин"}
+        text = f"покормили ({', '.join(sides[p[0]] for p in parts)})"
+    else:
+        parts = [(body.kind, body.start, None)]
+        text = LABELS[body.kind] + (f" {body.amount_ml} мл" if body.amount_ml else "")
+    rows = [CareEvent(child_id=acc.child.id, type=kind, start_at=start, end_at=end, data=data, created_by_id=acc.user.id,
+                      amount_ml=None if body.kind == "breast" else body.amount_ml) for kind, start, end in parts]
+    acc.session.add_all(rows)
+    await acc.session.flush()
+    days_ago = (local_date(now, tzname) - local_date(body.start, tzname)).days
+    day = {0: "", 1: "вчера "}.get(days_ago, f"{local_date(body.start, tzname):%d.%m} ")
+    await after_change(acc.session, acc.child, acc.user, f"{text} {day}в {fmt_hm(body.start, tzname)}")
+    return [care_dict(r) for r in rows]
 
 
 @router.post("/{event_id}/stop")

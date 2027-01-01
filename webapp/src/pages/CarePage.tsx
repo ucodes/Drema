@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import PastFeedingSheet from '../components/PastFeedingSheet'
 import { Paywall } from '../components/PaySheet'
 import Sheet from '../components/Sheet'
 import { api, isPremiumError } from '../lib/api'
-import { CARE_ICON, CARE_LABEL, dur, hm, minutesSince } from '../lib/format'
+import { CARE_ICON, CARE_LABEL, dur, hm, minutesSince, todayIn } from '../lib/format'
 import { useApp } from '../lib/store'
 import { confirmDialog, haptic } from '../lib/telegram'
 import type { CareRec } from '../lib/types'
@@ -19,6 +20,7 @@ export default function CarePage() {
   const [premium, setPremium] = useState(true)
   const [err, setErr] = useState<string | null>(null)
   const [ask, setAsk] = useState<'bottle' | 'solid' | null>(null)
+  const [past, setPast] = useState(false)
 
   const load = async () => {
     if (!child) return
@@ -59,6 +61,8 @@ export default function CarePage() {
   }
 
   const s = data.summary
+  const today = todayIn(tz)
+  const isPast = (e: CareRec) => todayIn(tz, new Date(e.start)) !== today // загружаем два дня
   return (
     <div>
       {running.map((r) => (
@@ -77,6 +81,7 @@ export default function CarePage() {
           <button className="btn" onClick={() => setAsk('bottle')}>🍼 Бутылочка</button>
           <button className="btn" onClick={() => setAsk('solid')}>🥣 Прикорм</button>
         </div>
+        <button className="btn ghost block" style={{ marginTop: 10 }} onClick={() => setPast(true)}>🕘 Добавить прошлое кормление</button>
       </div>
 
       <div className="card">
@@ -109,8 +114,10 @@ export default function CarePage() {
       <div className="card">
         <h3>Лента</h3>
         {data.events.length === 0 && <div className="empty small">Пока нет записей</div>}
-        {data.events.map((e) => (
-          <div key={e.id} className="feed-item">
+        {data.events.map((e, i) => (
+          <Fragment key={e.id}>
+          {isPast(e) && (i === 0 || !isPast(data.events[i - 1])) && <div className="small muted" style={{ marginTop: 12 }}>Вчера</div>}
+          <div className="feed-item">
             <div className="feed-time">{hm(e.start, tz)}</div>
             <div className="feed-ico">{CARE_ICON[e.type]}</div>
             <div style={{ flex: 1 }}>
@@ -119,9 +126,11 @@ export default function CarePage() {
             </div>
             <button className="muted" onClick={() => remove(e.id)}>✕</button>
           </div>
+          </Fragment>
         ))}
       </div>
 
+      {past && <PastFeedingSheet child={child} onClose={() => setPast(false)} onSaved={async () => { setPast(false); await load(); refreshHome() }} />}
       {ask && <AskSheet kind={ask} onClose={() => setAsk(null)} onSubmit={async (v) => {
         setAsk(null)
         if (ask === 'bottle') await add('bottle', { amount_ml: Number(v.amount) || null })

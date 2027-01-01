@@ -9,6 +9,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.feeding import BREASTS, feed_key
 from app.core.norms import disclaimer, format_age
 from app.core.stats import build_days
 from app.core.texts import child_name
@@ -37,10 +38,13 @@ async def build_report_data(session: AsyncSession, child: Child, days: int = 30)
         CareEvent.child_id == child.id, CareEvent.start_at >= start).order_by(CareEvent.start_at))).scalars().all()
     per_day: dict = defaultdict(lambda: defaultdict(int))
     solids = []
+    feeds_seen = set()
     for c in care:
         d = local_date(c.start_at, tzname)
-        if c.type in ("breast_left", "breast_right"):
-            per_day[d]["breast"] += 1
+        if c.type in BREASTS:
+            if feed_key(c) not in feeds_seen:  # две груди за одно кормление считаем один раз
+                feeds_seen.add(feed_key(c))
+                per_day[d]["breast"] += 1
         elif c.type == "bottle":
             per_day[d]["bottle"] += 1
             per_day[d]["ml"] += c.amount_ml or 0
