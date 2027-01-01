@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
 import { GrowthChart } from '../components/charts/Charts'
 import { Paywall } from '../components/PaySheet'
+import TeethCard, { type ToothInfo } from '../components/TeethCard'
 import { api, isPremiumError } from '../lib/api'
 import { dateLabel, todayIn } from '../lib/format'
 import { useApp } from '../lib/store'
-import { haptic } from '../lib/telegram'
-
-interface ToothInfo { code: string; jaw: 'U' | 'L'; side: 'R' | 'L'; n: number; title: string; typical_months: [number, number]; erupted_on: string | null }
 
 export default function DevelopmentPage() {
   const { child, toast } = useApp()
@@ -31,14 +29,16 @@ export default function DevelopmentPage() {
   }, [child?.id])
   if (!child) return null
 
-  const toggleTooth = async (t: ToothInfo) => {
+  const saveTooth = async (t: ToothInfo, date: string | null) => {
     try {
-      await api(`/children/${child.id}/teeth/${t.code}`, { method: 'PUT', body: { erupted_on: t.erupted_on ? null : todayIn(child.timezone) } })
-      haptic('light')
+      await api(`/children/${child.id}/teeth/${t.code}`, { method: 'PUT', body: { erupted_on: date } })
+      toast(date ? 'Зубик отмечен' : 'Отметка убрана')
       await load()
+      return true
     } catch (e) {
       if (isPremiumError(e)) setPremium(false)
       else toast((e as Error).message)
+      return false
     }
   }
   const addGrowth = async () => {
@@ -57,20 +57,11 @@ export default function DevelopmentPage() {
   }
   if (!premium) return <Paywall what="Развитие" />
 
-  const upper = teeth.filter((t) => t.jaw === 'U')
-  const lower = teeth.filter((t) => t.jaw === 'L')
-  const order = (arr: ToothInfo[]) => [...arr.filter((t) => t.side === 'R').sort((a, b) => b.n - a.n), ...arr.filter((t) => t.side === 'L').sort((a, b) => a.n - b.n)]
-  const count = teeth.filter((t) => t.erupted_on).length
-
   return (
     <div>
-      <div className="card">
-        <h3>Зубки <small>{count} из 20 · нажмите на зубик</small></h3>
-        <TeethArc teeth={order(upper)} top onTap={toggleTooth} />
-        <div style={{ height: 8 }} />
-        <TeethArc teeth={order(lower)} top={false} onTap={toggleTooth} />
-        <p className="small muted">Первые зубки обычно появляются в 6–10 месяцев, но сроки очень индивидуальны.</p>
-      </div>
+      {teeth.length > 0 && (
+        <TeethCard key={child.id} teeth={teeth} today={todayIn(child.timezone)} birth={child.birth_date} onSave={saveTooth} />
+      )}
 
       <div className="card">
         <h3>Рост и вес</h3>
@@ -106,26 +97,5 @@ export default function DevelopmentPage() {
         </div>
       )}
     </div>
-  )
-}
-
-function TeethArc({ teeth, top, onTap }: { teeth: ToothInfo[]; top: boolean; onTap: (t: ToothInfo) => void }) {
-  const n = teeth.length
-  return (
-    <svg viewBox="0 0 300 110" style={{ width: '100%' }}>
-      {teeth.map((t, i) => {
-        const angle = Math.PI * (0.1 + (0.8 * i) / Math.max(1, n - 1))
-        const cx = 150 - Math.cos(angle) * 125
-        const cy = top ? 100 - Math.sin(angle) * 80 : 10 + Math.sin(angle) * 80
-        const r = t.n <= 2 ? 11 : t.n === 3 ? 12 : 14
-        return (
-          <g key={t.code} onClick={() => onTap(t)} style={{ cursor: 'pointer' }}>
-            <circle cx={cx} cy={cy} r={r} fill={t.erupted_on ? '#f4f1e6' : 'transparent'} stroke={t.erupted_on ? '#f4c95d' : '#5c6490'} strokeWidth={2} strokeDasharray={t.erupted_on ? '' : '3 3'} />
-            <title>{`${t.title}: ${t.erupted_on ? `с ${t.erupted_on}` : `обычно ${t.typical_months[0]}–${t.typical_months[1]} мес`}`}</title>
-          </g>
-        )
-      })}
-      <text x="150" y={top ? 92 : 26} textAnchor="middle" fill="#9aa3d1" fontSize="11">{top ? 'верхние' : 'нижние'}</text>
-    </svg>
   )
 }

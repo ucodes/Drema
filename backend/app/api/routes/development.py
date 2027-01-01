@@ -50,6 +50,10 @@ async def set_tooth(code: str, body: ToothIn, acc: Access = Depends(child_access
     await acc.require_premium()
     if len(code) != 3 or code[0] not in "UL" or code[1] not in "RL" or code[2] not in TEETH:
         raise HTTPException(400, "Неверный код зуба")
+    if body.erupted_on and body.erupted_on > local_date(utcnow(), acc.child.timezone):
+        raise HTTPException(400, "Дата ещё не наступила")
+    if body.erupted_on and acc.child.birth_date and body.erupted_on < acc.child.birth_date:
+        raise HTTPException(400, "Дата раньше дня рождения")
     if body.erupted_on is None:
         await acc.session.execute(delete(Tooth).where(Tooth.child_id == acc.child.id, Tooth.code == code))
     else:

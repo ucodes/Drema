@@ -172,3 +172,32 @@ details summary { cursor: pointer; color: var(--accent); font-size: 14px; margin
 .faq summary { color: var(--text); font-weight: 600; }
 .recharts-cartesian-axis-tick-value { fill: var(--muted); font-size: 11px; }
 .recharts-tooltip-wrapper .recharts-default-tooltip { background: var(--card-2) !important; border: 1px solid var(--line) !important; border-radius: 10px; }
+
+/* Зубки: сиреневая карточка одинакова в обеих темах, поэтому переопределяем цвета внутри неё */
+.teeth { --text: #33215a; --muted: #59477a; --line: #b9a8d6; color-scheme: light; color: var(--text);
+  background: linear-gradient(170deg, #d3cbe4, #c8b9dc 60%, #d2b9c9); }
+.teeth-head { display: flex; align-items: center; gap: 14px; }
+.teeth-head svg { flex-shrink: 0; }
+.teeth-kicker { font-weight: 800; font-size: 16px; }
+.teeth-title { font-weight: 800; font-size: 22px; line-height: 1.15; color: #6a35b5; margin: 2px 0 4px; }
+.teeth-dots { display: flex; justify-content: space-between; margin: 14px 0 10px; }
+.teeth-dots i { width: 3.6%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.5); }
+.teeth-dots i.on { background: #7a45c8; }
+.teeth p { margin: 8px 0 0; }
+.teeth-map { display: block; width: 100%; max-width: 380px; margin: 4px auto 0; }
+.teeth-map text { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.teeth-map .gum { fill: none; stroke: #b79dd8; stroke-width: 34; opacity: 0.55; }
+.tooth { cursor: pointer; outline: none; }
+.tooth .hit { fill: transparent; }
+.tooth .body { fill: rgba(255, 255, 255, 0.5); stroke: #a68bcb; stroke-width: 1.5; }
+.tooth.out .body { fill: #fff; stroke: #6a35b5; stroke-width: 3; }
+.tooth .ring { fill: none; stroke: #24143f; stroke-width: 3.5; }
+.tooth:focus-visible .body { stroke: #24143f; stroke-width: 3; }
+.teeth-panel { margin-top: 8px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.62);
+  scroll-margin-bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom)); }
+.teeth-panel label { display: block; font-weight: 600; margin: 6px 0; }
+.teeth-close { padding: 8px; margin: -8px; font-size: 16px; color: var(--muted); }
+.teeth-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.teeth-form input { background: #fff; min-width: 0; font-weight: 600; }
+.teeth-save { background: linear-gradient(135deg, #9a5fe0, #7440bd); color: #fff; }
+.teeth-remove { padding: 8px; margin: -8px; color: #a8263f; font-weight: 600; }
